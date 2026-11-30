@@ -1,0 +1,3408 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      UPT Perpustakaan Universitas Negeri Malang — Koleksi Referensi & Layanan
+    </title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+      :root {
+        --color-primary: #065f46;
+        --color-primary-hover: #047857;
+        --color-primary-light: #ecfdf5;
+        --color-accent: #d97706;
+        --color-accent-hover: #b45309;
+        --color-bg: #f9fafb;
+        --color-surface: #ffffff;
+        --color-text-primary: #111827;
+        --color-text-secondary: #6b7280;
+        --color-border: #e5e7eb;
+        --color-star: #f59e0b;
+        --color-star-empty: #d1d5db;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: var(--color-bg);
+        color: var(--color-text-primary);
+        font-family: "Public Sans", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      .font-heading {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+      }
+
+      /* Flat Card */
+      .flat-card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        box-shadow:
+          0 1px 3px rgba(15, 23, 42, 0.04),
+          0 1px 2px rgba(15, 23, 42, 0.02);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .flat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.07);
+        border-color: var(--color-primary);
+      }
+
+      /* Star Rating */
+      .star {
+        color: var(--color-star);
+      }
+      .star-empty {
+        color: var(--color-star-empty);
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--color-bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      /* Modal Overlay */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      .modal-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal-content {
+        background: var(--color-surface);
+        border-radius: 1.25rem;
+        max-width: 720px;
+        width: 92%;
+        max-height: 90vh;
+        overflow-y: auto;
+        transform: translateY(20px) scale(0.97);
+        transition: transform 0.3s ease;
+      }
+      .modal-overlay.active .modal-content {
+        transform: translateY(0) scale(1);
+      }
+
+      /* Nav active */
+      .nav-link.active {
+        background: var(--color-primary-light);
+        color: var(--color-primary);
+        font-weight: 600;
+      }
+
+      /* Page sections */
+      .page-section {
+        display: none;
+      }
+      .page-section.active {
+        display: block;
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 200;
+        background: var(--color-primary);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.3s ease;
+      }
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      /* Badge */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 10px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      /* Book cover placeholder */
+      .book-cover {
+        width: 100%;
+        aspect-ratio: 2/3;
+        background: linear-gradient(
+          135deg,
+          #065f46 0%,
+          #047857 50%,
+          #059669 100%
+        );
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        padding: 16px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .book-cover::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          transparent 60%,
+          rgba(0, 0, 0, 0.2) 100%
+        );
+      }
+      .book-cover-alt {
+        background: linear-gradient(
+          135deg,
+          #4338ca 0%,
+          #6366f1 50%,
+          #818cf8 100%
+        );
+      }
+      .book-cover-warm {
+        background: linear-gradient(
+          135deg,
+          #92400e 0%,
+          #b45309 50%,
+          #d97706 100%
+        );
+      }
+      .book-cover-teal {
+        background: linear-gradient(
+          135deg,
+          #0f766e 0%,
+          #14b8a6 50%,
+          #2dd4bf 100%
+        );
+      }
+      .book-cover-rose {
+        background: linear-gradient(
+          135deg,
+          #9f1239 0%,
+          #e11d48 50%,
+          #fb7185 100%
+        );
+      }
+      .book-cover-slate {
+        background: linear-gradient(
+          135deg,
+          #334155 0%,
+          #475569 50%,
+          #64748b 100%
+        );
+      }
+
+      /* Similar book card */
+      .similar-card {
+        min-width: 160px;
+        max-width: 180px;
+        flex-shrink: 0;
+      }
+
+      /* Tabs */
+      .tab-btn {
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+        background: transparent;
+      }
+      .tab-btn:hover {
+        background: #f3f4f6;
+      }
+      .tab-btn.active {
+        background: var(--color-primary-light);
+        color: var(--color-primary);
+        font-weight: 600;
+        border-color: rgba(6, 95, 70, 0.15);
+      }
+
+      /* Review card */
+      .review-card {
+        border-left: 3px solid var(--color-primary);
+        padding-left: 16px;
+      }
+
+      /* Koleksi category chips */
+      .cat-chip {
+        padding: 6px 16px;
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text-secondary);
+      }
+      .cat-chip:hover {
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+      }
+      .cat-chip.active {
+        background: var(--color-primary);
+        color: white;
+        border-color: var(--color-primary);
+      }
+
+      /* Smooth scroll */
+      html {
+        scroll-behavior: smooth;
+      }
+
+      /* Responsive sidebar */
+      @media (max-width: 1023px) {
+        .sidebar-mobile-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 90;
+          background: rgba(0, 0, 0, 0.4);
+          display: none;
+        }
+        .sidebar-mobile-overlay.show {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen flex flex-col">
+    <!-- ================================================================= -->
+    <!-- NAVBAR                                                            -->
+    <!-- ================================================================= -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 sm:h-18">
+          <!-- Logo -->
+          <div class="flex items-center gap-3">
+            <!-- Logo Universitas Negeri Malang: simpan file sebagai "logo-um.png" di folder yang sama -->
+            <img
+              src="Lambang-UM.png"
+              alt="Logo Universitas Negeri Malang"
+              class="h-11 w-11 sm:h-12 sm:w-12 object-contain shrink-0"
+              onerror="
+                this.style.display = 'none';
+                this.nextElementSibling.style.display = 'flex';
+              "
+            />
+            <!-- Placeholder (tampil otomatis jika logo-um.png belum ada) -->
+            <div
+              class="hidden bg-emerald-800 w-11 h-11 sm:w-12 sm:h-12 rounded-xl items-center justify-center text-white shrink-0"
+            >
+              <i class="ph-bold ph-books text-xl"></i>
+            </div>
+            <div
+              class="text-center text-black font-bold uppercase leading-tight"
+            >
+              <p class="text-[14px] sm:text-[18px]">UPT Perpustakaan</p>
+              <p class="text-[9px] sm:text-[12px]">Universitas Negeri Malang</p>
+            </div>
+          </div>
+
+          <!-- Desktop Nav -->
+          <nav class="hidden md:flex items-center gap-1">
+            <button
+              onclick="navigateTo('beranda')"
+              class="nav-link active px-3.5 py-2 rounded-lg text-sm transition-colors flex items-center gap-2"
+            >
+              <i class="ph ph-house text-base"></i> Beranda
+            </button>
+            <button
+              onclick="navigateTo('layanan')"
+              class="nav-link px-3.5 py-2 rounded-lg text-sm transition-colors text-gray-600 hover:text-gray-900 flex items-center gap-2"
+            >
+              <i class="ph ph-briefcase text-base"></i> Layanan
+            </button>
+            <button
+              onclick="navigateTo('koleksi')"
+              class="nav-link px-3.5 py-2 rounded-lg text-sm transition-colors text-gray-600 hover:text-gray-900 flex items-center gap-2"
+            >
+              <i class="ph ph-book-open text-base"></i> Jenis Koleksi
+            </button>
+            <button
+              onclick="navigateTo('referensi')"
+              class="nav-link px-3.5 py-2 rounded-lg text-sm transition-colors text-gray-600 hover:text-gray-900 flex items-center gap-2"
+            >
+              <i class="ph ph-bookmark-simple text-base"></i> Koleksi Referensi
+            </button>
+          </nav>
+
+          <!-- Right side -->
+          <div class="flex items-center gap-2.5">
+            <div id="auth-area" class="flex items-center gap-2"></div>
+            <!-- Mobile menu button -->
+            <button
+              onclick="toggleMobileMenu()"
+              class="md:hidden p-2 rounded-lg hover:bg-gray-100"
+            >
+              <i class="ph-bold ph-list text-xl"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Nav -->
+      <div
+        id="mobile-menu"
+        class="md:hidden hidden border-t border-gray-200 bg-white"
+      >
+        <div class="px-4 py-3 space-y-1">
+          <div id="mobile-auth"></div>
+          <button
+            onclick="
+              navigateTo('beranda');
+              toggleMobileMenu();
+            "
+            class="w-full nav-link-mobile text-left px-3 py-2.5 rounded-lg text-sm flex items-center gap-2 hover:bg-gray-50"
+          >
+            <i class="ph ph-house text-base"></i> Beranda
+          </button>
+          <button
+            onclick="
+              navigateTo('layanan');
+              toggleMobileMenu();
+            "
+            class="w-full nav-link-mobile text-left px-3 py-2.5 rounded-lg text-sm flex items-center gap-2 hover:bg-gray-50"
+          >
+            <i class="ph ph-briefcase text-base"></i> Layanan
+          </button>
+          <button
+            onclick="
+              navigateTo('koleksi');
+              toggleMobileMenu();
+            "
+            class="w-full nav-link-mobile text-left px-3 py-2.5 rounded-lg text-sm flex items-center gap-2 hover:bg-gray-50"
+          >
+            <i class="ph ph-book-open text-base"></i> Jenis Koleksi
+          </button>
+          <button
+            onclick="
+              navigateTo('referensi');
+              toggleMobileMenu();
+            "
+            class="w-full nav-link-mobile text-left px-3 py-2.5 rounded-lg text-sm flex items-center gap-2 hover:bg-gray-50"
+          >
+            <i class="ph ph-bookmark-simple text-base"></i> Koleksi Referensi
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT                                                      -->
+    <!-- ================================================================= -->
+    <main class="flex-1">
+      <!-- =============================================================== -->
+      <!-- PAGE: BERANDA                                                   -->
+      <!-- =============================================================== -->
+      <section id="page-beranda" class="page-section active">
+        <!-- Hero -->
+        <div
+          class="bg-emerald-800 text-white py-14 sm:py-20 lg:py-24 relative overflow-hidden"
+        >
+          <div class="absolute inset-0 opacity-10">
+            <div
+              class="absolute top-10 left-10 w-64 h-64 border border-white/30 rounded-full"
+            ></div>
+            <div
+              class="absolute bottom-10 right-20 w-96 h-96 border border-white/20 rounded-full"
+            ></div>
+            <div
+              class="absolute top-1/2 left-1/3 w-48 h-48 border border-white/20 rounded-full"
+            ></div>
+          </div>
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="max-w-3xl mx-auto text-center">
+              <div
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-medium text-white/95 mb-5"
+              >
+                <span class="bg-amber-500 w-2 h-2 rounded-full"></span>
+                Portal Literasi & Repositori Ilmiah Terpadu
+              </div>
+              <h1
+                class="font-heading text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-tight text-white mb-4"
+              >
+                Jelajahi Jutaan Referensi Akademik & Riset Kampus
+              </h1>
+              <p
+                class="text-sm sm:text-base lg:text-lg text-white/85 leading-relaxed mb-8 max-w-2xl mx-auto"
+              >
+                Akses koleksi buku teks, jurnal internasional, skripsi, tesis,
+                dan koleksi referensi khusus dalam satu pintu pencarian cerdas.
+              </p>
+
+              <!-- Search Box -->
+              <div
+                class="bg-white p-2 rounded-2xl border border-white/20 shadow-lg max-w-2xl mx-auto"
+              >
+                <form
+                  onsubmit="handleHeroSearch(event)"
+                  class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+                >
+                  <div class="flex items-center flex-1 px-3 py-2 sm:py-1.5">
+                    <i
+                      class="ph ph-magnifying-glass text-xl text-gray-400 mr-3 shrink-0"
+                    ></i>
+                    <input
+                      id="hero-search"
+                      type="text"
+                      placeholder="Cari judul buku, penulis, ISBN, atau kata kunci..."
+                      class="w-full bg-transparent text-sm sm:text-base text-gray-900 placeholder:text-gray-400 focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-3 rounded-xl text-sm transition-all inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+                  >
+                    <span>Cari Katalog</span>
+                    <i class="ph-bold ph-arrow-right"></i>
+                  </button>
+                </form>
+              </div>
+
+              <!-- Quick Filter -->
+              <div
+                class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm"
+              >
+                <span class="text-white/75 mr-1">Populer:</span>
+                <button
+                  onclick="navigateTo('referensi')"
+                  class="px-3.5 py-1.5 rounded-full bg-white/12 hover:bg-white/20 text-white border border-white/15 font-medium transition-all cursor-pointer"
+                >
+                  Koleksi Referensi
+                </button>
+                <button
+                  onclick="navigateTo('koleksi')"
+                  class="px-3.5 py-1.5 rounded-full bg-white/12 hover:bg-white/20 text-white border border-white/15 font-medium transition-all cursor-pointer"
+                >
+                  E-Book
+                </button>
+                <button
+                  onclick="navigateTo('layanan')"
+                  class="px-3.5 py-1.5 rounded-full bg-white/12 hover:bg-white/20 text-white border border-white/15 font-medium transition-all cursor-pointer"
+                >
+                  Layanan Riset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div
+              class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5 shadow-sm"
+            >
+              <div
+                class="bg-emerald-50 text-emerald-800 w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+              >
+                <i class="ph-duotone ph-book-open-text text-2xl"></i>
+              </div>
+              <div>
+                <p class="font-heading text-xl sm:text-2xl leading-tight">
+                  148.500+
+                </p>
+                <p class="text-xs text-gray-500">Judul Buku & E-Book</p>
+              </div>
+            </div>
+            <div
+              class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5 shadow-sm"
+            >
+              <div
+                class="bg-emerald-50 text-emerald-800 w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+              >
+                <i class="ph-duotone ph-globe-hemisphere-east text-2xl"></i>
+              </div>
+              <div>
+                <p class="font-heading text-xl sm:text-2xl leading-tight">
+                  42 Database
+                </p>
+                <p class="text-xs text-gray-500">Jurnal Internasional</p>
+              </div>
+            </div>
+            <div
+              class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5 shadow-sm"
+            >
+              <div
+                class="bg-emerald-50 text-emerald-800 w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+              >
+                <i class="ph-duotone ph-bookmark-simple text-2xl"></i>
+              </div>
+              <div>
+                <p class="font-heading text-xl sm:text-2xl leading-tight">
+                  12.800+
+                </p>
+                <p class="text-xs text-gray-500">Koleksi Referensi</p>
+              </div>
+            </div>
+            <div
+              class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5 shadow-sm"
+            >
+              <div
+                class="bg-emerald-50 text-emerald-800 w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+              >
+                <i class="ph-duotone ph-users-three text-2xl"></i>
+              </div>
+              <div>
+                <p class="font-heading text-xl sm:text-2xl leading-tight">
+                  24.000+
+                </p>
+                <p class="text-xs text-gray-500">Anggota Aktif</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Access Services -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+          <div
+            class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8"
+          >
+            <div>
+              <span
+                class="text-amber-600 text-xs font-bold uppercase tracking-wider"
+                >Akses Cepat</span
+              >
+              <h2 class="font-heading text-2xl sm:text-3xl mt-1">
+                Jelajahi Perpustakaan
+              </h2>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div
+              onclick="navigateTo('layanan')"
+              class="flat-card rounded-2xl p-6 cursor-pointer group"
+            >
+              <div
+                class="bg-emerald-50 text-emerald-800 w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i class="ph-duotone ph-briefcase text-2xl"></i>
+              </div>
+              <h3 class="font-heading text-lg mb-2">Layanan Perpustakaan</h3>
+              <p class="text-sm text-gray-500 leading-relaxed">
+                Peminjaman, perpanjangan, reservasi ruang baca, konsultasi
+                pustakawan, dan layanan antar perpustakaan.
+              </p>
+              <div
+                class="mt-4 text-emerald-700 text-sm font-semibold inline-flex items-center gap-1 group-hover:gap-2 transition-all"
+              >
+                Selengkapnya <i class="ph-bold ph-arrow-right text-xs"></i>
+              </div>
+            </div>
+            <div
+              onclick="navigateTo('koleksi')"
+              class="flat-card rounded-2xl p-6 cursor-pointer group"
+            >
+              <div
+                class="bg-indigo-50 text-indigo-700 w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i class="ph-duotone ph-stack text-2xl"></i>
+              </div>
+              <h3 class="font-heading text-lg mb-2">Jenis Koleksi</h3>
+              <p class="text-sm text-gray-500 leading-relaxed">
+                Telusuri berbagai kategori koleksi: buku teks, e-journal,
+                repositori skripsi, koleksi referensi, dan multimedia.
+              </p>
+              <div
+                class="mt-4 text-indigo-600 text-sm font-semibold inline-flex items-center gap-1 group-hover:gap-2 transition-all"
+              >
+                Selengkapnya <i class="ph-bold ph-arrow-right text-xs"></i>
+              </div>
+            </div>
+            <div
+              onclick="navigateTo('referensi')"
+              class="flat-card rounded-2xl p-6 cursor-pointer group"
+            >
+              <div
+                class="bg-amber-50 text-amber-700 w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i class="ph-duotone ph-bookmark-simple text-2xl"></i>
+              </div>
+              <h3 class="font-heading text-lg mb-2">Koleksi Referensi</h3>
+              <p class="text-sm text-gray-500 leading-relaxed">
+                Koleksi khusus referensi: ensiklopedia, kamus, atlas, handbook,
+                literatur kelabu, katalog, biografi, buku tahunan, dan almanak,
+                dengan metadata bibliografi, rating, dan cari yang mirip.
+              </p>
+              <div
+                class="mt-4 text-amber-600 text-sm font-semibold inline-flex items-center gap-1 group-hover:gap-2 transition-all"
+              >
+                Selengkapnya <i class="ph-bold ph-arrow-right text-xs"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Reference Books -->
+        <div class="bg-white border-t border-gray-200">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div
+              class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8"
+            >
+              <div>
+                <span
+                  class="text-amber-600 text-xs font-bold uppercase tracking-wider"
+                  >Rekomendasi</span
+                >
+                <h2 class="font-heading text-2xl sm:text-3xl mt-1">
+                  Koleksi Referensi Terpopuler
+                </h2>
+              </div>
+              <button
+                onclick="navigateTo('referensi')"
+                class="text-sm text-emerald-700 font-semibold inline-flex items-center gap-1 hover:gap-2 transition-all"
+              >
+                Lihat Semua <i class="ph-bold ph-arrow-right text-xs"></i>
+              </button>
+            </div>
+            <div
+              class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5"
+              id="featured-books"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PAGE: LAYANAN                                                   -->
+      <!-- =============================================================== -->
+      <section id="page-layanan" class="page-section">
+        <div class="bg-emerald-800 text-white py-10 sm:py-14">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="font-heading text-3xl sm:text-4xl mb-3">
+              Macam-Macam Layanan
+            </h1>
+            <p class="text-white/80 max-w-xl mx-auto">
+              Fasilitas digital dan pendampingan akademik untuk mahasiswa,
+              dosen, dan peneliti universitas.
+            </p>
+          </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            id="layanan-grid"
+          >
+            <!-- Layanan 1 -->
+            <div class="flat-card rounded-2xl p-6">
+              <div class="flex items-start justify-between mb-4">
+                <div
+                  class="bg-emerald-50 text-emerald-800 w-12 h-12 rounded-xl flex items-center justify-center"
+                >
+                  <i class="ph-duotone ph-barcode text-2xl"></i>
+                </div>
+                <span class="badge bg-emerald-100 text-emerald-800"
+                  >24/7 Online</span
+                >
+              </div>
+              <h3 class="font-heading text-lg mb-2">
+                Peminjaman & Perpanjangan
+              </h3>
+              <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                Pinjam buku fisik maupun e-book, perpanjang masa pinjam online,
+                dan lacak status peminjaman secara real-time.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >Self-service</span
+                >
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >RFID Scan</span
+                >
+              </div>
+            </div>
+            <!-- Layanan 2 -->
+            <div class="flat-card rounded-2xl p-6">
+              <div class="flex items-start justify-between mb-4">
+                <div
+                  class="bg-indigo-50 text-indigo-700 w-12 h-12 rounded-xl flex items-center justify-center"
+                >
+                  <i class="ph-duotone ph-chats-circle text-2xl"></i>
+                </div>
+                <span class="badge bg-indigo-100 text-indigo-800"
+                  >Appointment</span
+                >
+              </div>
+              <h3 class="font-heading text-lg mb-2">Konsultasi Pustakawan</h3>
+              <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                Bimbingan pencarian literatur, panduan sitasi APA/IEEE/Chicago,
+                dan pelatihan database jurnal internasional.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >Online</span
+                >
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >Tatap Muka</span
+                >
+              </div>
+            </div>
+            <!-- Layanan 3 -->
+            <div class="flat-card rounded-2xl p-6">
+              <div class="flex items-start justify-between mb-4">
+                <div
+                  class="bg-amber-50 text-amber-700 w-12 h-12 rounded-xl flex items-center justify-center"
+                >
+                  <i class="ph-duotone ph-buildings text-2xl"></i>
+                </div>
+                <span class="badge bg-amber-100 text-amber-800">Reservasi</span>
+              </div>
+              <h3 class="font-heading text-lg mb-2">Ruang Baca & Diskusi</h3>
+              <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                Reservasi ruang baca individual, ruang diskusi kelompok, dan
+                ruang multimedia dengan fasilitas lengkap.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >320 Kursi</span
+                >
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >WiFi</span
+                >
+              </div>
+            </div>
+            <!-- Layanan 4 -->
+            <div class="flat-card rounded-2xl p-6">
+              <div class="flex items-start justify-between mb-4">
+                <div
+                  class="bg-teal-50 text-teal-700 w-12 h-12 rounded-xl flex items-center justify-center"
+                >
+                  <i class="ph-duotone ph-globe text-2xl"></i>
+                </div>
+                <span class="badge bg-teal-100 text-teal-800">Gratis</span>
+              </div>
+              <h3 class="font-heading text-lg mb-2">Akses Database Jurnal</h3>
+              <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                Akses ke 42 database jurnal internasional: Scopus, Web of
+                Science, IEEE Xplore, PubMed, JSTOR, dan lainnya.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >Scopus</span
+                >
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >WoS</span
+                >
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >+40 lainnya</span
+                >
+              </div>
+            </div>
+            <!-- Layanan 5 -->
+            <div class="flat-card rounded-2xl p-6">
+              <div class="flex items-start justify-between mb-4">
+                <div
+                  class="bg-rose-50 text-rose-700 w-12 h-12 rounded-xl flex items-center justify-center"
+                >
+                  <i class="ph-duotone ph-arrows-left-right text-2xl"></i>
+                </div>
+                <span class="badge bg-rose-100 text-rose-800">Jaringan</span>
+              </div>
+              <h3 class="font-heading text-lg mb-2">Silang Layan (ILL)</h3>
+              <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                Pinjam buku dari perpustakaan universitas lain melalui jaringan
+                Inter-Library Loan nasional dan internasional.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >Nasional</span
+                >
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >Internasional</span
+                >
+              </div>
+            </div>
+            <!-- Layanan 6 -->
+            <div class="flat-card rounded-2xl p-6">
+              <div class="flex items-start justify-between mb-4">
+                <div
+                  class="bg-purple-50 text-purple-700 w-12 h-12 rounded-xl flex items-center justify-center"
+                >
+                  <i class="ph-duotone ph-certificate text-2xl"></i>
+                </div>
+                <span class="badge bg-purple-100 text-purple-800"
+                  >Workshop</span
+                >
+              </div>
+              <h3 class="font-heading text-lg mb-2">Literasi Informasi</h3>
+              <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                Workshop dan pelatihan: Mendeley/Zotero, pencarian literatur
+                sistematis, penulisan artikel ilmiah, dan penerbitan.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >Mendeley</span
+                >
+                <span
+                  class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full"
+                  >SLR</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PAGE: JENIS KOLEKSI                                             -->
+      <!-- =============================================================== -->
+      <section id="page-koleksi" class="page-section">
+        <div class="bg-emerald-800 text-white py-10 sm:py-14">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="font-heading text-3xl sm:text-4xl mb-3">
+              Jenis Koleksi
+            </h1>
+            <p class="text-white/80 max-w-xl mx-auto">
+              Telusuri beragam jenis koleksi yang tersedia di perpustakaan
+              universitas.
+            </p>
+          </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Koleksi: Buku Teks -->
+            <div class="flat-card rounded-2xl overflow-hidden">
+              <div class="h-3 bg-emerald-700"></div>
+              <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                  <div
+                    class="bg-emerald-50 text-emerald-800 w-12 h-12 rounded-xl flex items-center justify-center"
+                  >
+                    <i class="ph-duotone ph-book-open-text text-2xl"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-heading text-lg">Buku Teks</h3>
+                    <p class="text-xs text-gray-500">58.200+ judul</p>
+                  </div>
+                </div>
+                <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                  Buku teks wajib dan pendukung untuk semua program studi,
+                  tersedia dalam format cetak dan digital.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <span
+                    class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-medium"
+                    >Cetak</span
+                  >
+                  <span
+                    class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-medium"
+                    >Digital</span
+                  >
+                  <span
+                    class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-medium"
+                    >Pinjam</span
+                  >
+                </div>
+              </div>
+            </div>
+            <!-- Koleksi: E-Journal -->
+            <div class="flat-card rounded-2xl overflow-hidden">
+              <div class="h-3 bg-indigo-600"></div>
+              <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                  <div
+                    class="bg-indigo-50 text-indigo-700 w-12 h-12 rounded-xl flex items-center justify-center"
+                  >
+                    <i class="ph-duotone ph-newspaper text-2xl"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-heading text-lg">E-Journal & Prosiding</h3>
+                    <p class="text-xs text-gray-500">42 database</p>
+                  </div>
+                </div>
+                <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                  Jurnal ilmiah terindeks internasional, prosiding konferensi,
+                  dan artikel review dari berbagai database.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <span
+                    class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full font-medium"
+                    >Scopus</span
+                  >
+                  <span
+                    class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full font-medium"
+                    >WoS</span
+                  >
+                  <span
+                    class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full font-medium"
+                    >IEEE</span
+                  >
+                </div>
+              </div>
+            </div>
+            <!-- Koleksi: Repositori -->
+            <div class="flat-card rounded-2xl overflow-hidden">
+              <div class="h-3 bg-teal-600"></div>
+              <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                  <div
+                    class="bg-teal-50 text-teal-700 w-12 h-12 rounded-xl flex items-center justify-center"
+                  >
+                    <i class="ph-duotone ph-graduation-cap text-2xl"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-heading text-lg">
+                      Repositori Skripsi & Tesis
+                    </h3>
+                    <p class="text-xs text-gray-500">64.200+ karya</p>
+                  </div>
+                </div>
+                <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                  Karya akhir mahasiswa: skripsi, tesis, dan disertasi dari
+                  seluruh fakultas dalam format full-text PDF.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <span
+                    class="text-xs bg-teal-50 text-teal-700 px-2.5 py-1 rounded-full font-medium"
+                    >Full-text</span
+                  >
+                  <span
+                    class="text-xs bg-teal-50 text-teal-700 px-2.5 py-1 rounded-full font-medium"
+                    >PDF</span
+                  >
+                  <span
+                    class="text-xs bg-teal-50 text-teal-700 px-2.5 py-1 rounded-full font-medium"
+                    >Open Access</span
+                  >
+                </div>
+              </div>
+            </div>
+            <!-- Koleksi: Referensi (highlighted) -->
+            <div
+              onclick="navigateTo('referensi')"
+              class="flat-card rounded-2xl overflow-hidden cursor-pointer ring-2 ring-amber-400 ring-offset-2"
+            >
+              <div class="h-3 bg-amber-500"></div>
+              <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                  <div
+                    class="bg-amber-50 text-amber-700 w-12 h-12 rounded-xl flex items-center justify-center"
+                  >
+                    <i class="ph-duotone ph-bookmark-simple text-2xl"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-heading text-lg">Koleksi Referensi</h3>
+                    <p class="text-xs text-gray-500">12.800+ judul</p>
+                  </div>
+                  <span class="badge bg-amber-100 text-amber-800 ml-auto"
+                    >⭐ Unggulan</span
+                  >
+                </div>
+                <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                  Ensiklopedia, kamus, atlas, handbook, dan direktori.
+                  Dilengkapi metadata bibliografi, rating, dan review pembaca.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <span
+                    class="text-xs bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full font-medium"
+                    >Metadata PDF</span
+                  >
+                  <span
+                    class="text-xs bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full font-medium"
+                    >Rating</span
+                  >
+                  <span
+                    class="text-xs bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full font-medium"
+                    >Cari Mirip</span
+                  >
+                </div>
+                <div
+                  class="mt-4 text-amber-600 text-sm font-semibold inline-flex items-center gap-1 group-hover:gap-2 transition-all"
+                >
+                  Jelajahi Koleksi Referensi
+                  <i class="ph-bold ph-arrow-right text-xs"></i>
+                </div>
+              </div>
+            </div>
+            <!-- Koleksi: E-Book -->
+            <div class="flat-card rounded-2xl overflow-hidden">
+              <div class="h-3 bg-purple-600"></div>
+              <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                  <div
+                    class="bg-purple-50 text-purple-700 w-12 h-12 rounded-xl flex items-center justify-center"
+                  >
+                    <i class="ph-duotone ph-device-tablet text-2xl"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-heading text-lg">E-Book</h3>
+                    <p class="text-xs text-gray-500">28.400+ judul</p>
+                  </div>
+                </div>
+                <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                  Buku elektronik dari berbagai penerbit internasional:
+                  Springer, Elsevier, Cambridge, Oxford, dan Wiley.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <span
+                    class="text-xs bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full font-medium"
+                    >PDF</span
+                  >
+                  <span
+                    class="text-xs bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full font-medium"
+                    >EPUB</span
+                  >
+                  <span
+                    class="text-xs bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full font-medium"
+                    >Online</span
+                  >
+                </div>
+              </div>
+            </div>
+            <!-- Koleksi: Multimedia -->
+            <div class="flat-card rounded-2xl overflow-hidden">
+              <div class="h-3 bg-rose-600"></div>
+              <div class="p-6">
+                <div class="flex items-center gap-3 mb-4">
+                  <div
+                    class="bg-rose-50 text-rose-700 w-12 h-12 rounded-xl flex items-center justify-center"
+                  >
+                    <i class="ph-duotone ph-video text-2xl"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-heading text-lg">Koleksi Multimedia</h3>
+                    <p class="text-xs text-gray-500">5.600+ item</p>
+                  </div>
+                </div>
+                <p class="text-sm text-gray-500 leading-relaxed mb-4">
+                  Video pembelajaran, rekaman kuliah tamu, podcast akademik,
+                  peta digital, dan koleksi audio visual.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <span
+                    class="text-xs bg-rose-50 text-rose-700 px-2.5 py-1 rounded-full font-medium"
+                    >Video</span
+                  >
+                  <span
+                    class="text-xs bg-rose-50 text-rose-700 px-2.5 py-1 rounded-full font-medium"
+                    >Audio</span
+                  >
+                  <span
+                    class="text-xs bg-rose-50 text-rose-700 px-2.5 py-1 rounded-full font-medium"
+                    >Peta</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PAGE: KOLEKSI REFERENSI (MAIN FEATURE)                          -->
+      <!-- =============================================================== -->
+      <section id="page-referensi" class="page-section">
+        <!-- Header -->
+        <div class="bg-emerald-800 text-white py-10 sm:py-14">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center">
+              <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/30 text-sm font-medium text-amber-200 mb-4"
+              >
+                <i class="ph-fill ph-star text-amber-400"></i> Koleksi Unggulan
+              </div>
+              <h1 class="font-heading text-3xl sm:text-4xl mb-3">
+                Koleksi Referensi
+              </h1>
+              <p class="text-white/80 max-w-xl mx-auto mb-6">
+                Ensiklopedia, kamus, atlas, handbook, direktori, literatur
+                kelabu, katalog, biografi, buku tahunan, dan almanak —
+                dilengkapi metadata bibliografi, rating pembaca, dan fitur
+                pencarian mirip.
+              </p>
+              <!-- Search -->
+              <div
+                class="bg-white/10 border border-white/20 p-2 rounded-2xl max-w-xl mx-auto"
+              >
+                <div class="flex items-center gap-2 px-3 py-1.5">
+                  <i class="ph ph-magnifying-glass text-white/60 text-lg"></i>
+                  <input
+                    id="ref-search"
+                    type="text"
+                    oninput="filterRefBooks()"
+                    placeholder="Cari judul, penulis, atau ISBN referensi..."
+                    class="w-full bg-transparent text-sm text-white placeholder:text-white/50 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category filter + Books Grid -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+          <!-- Category chips -->
+          <div class="flex flex-wrap gap-2 mb-4">
+            <button
+              onclick="filterRefCategory('Semua')"
+              class="cat-chip active"
+              data-cat="Semua"
+            >
+              Semua Referensi
+            </button>
+            <button
+              onclick="filterRefCategory('Ensiklopedia')"
+              class="cat-chip"
+              data-cat="Ensiklopedia"
+            >
+              Ensiklopedia
+            </button>
+            <button
+              onclick="filterRefCategory('Kamus')"
+              class="cat-chip"
+              data-cat="Kamus"
+            >
+              Kamus & Tesaurus
+            </button>
+            <button
+              onclick="filterRefCategory('Atlas')"
+              class="cat-chip"
+              data-cat="Atlas"
+            >
+              Atlas & Peta
+            </button>
+            <button
+              onclick="filterRefCategory('Handbook')"
+              class="cat-chip"
+              data-cat="Handbook"
+            >
+              Handbook & Manual
+            </button>
+            <button
+              onclick="filterRefCategory('Direktori')"
+              class="cat-chip"
+              data-cat="Direktori"
+            >
+              Direktori
+            </button>
+            <button
+              onclick="filterRefCategory('Literatur Kelabu')"
+              class="cat-chip"
+              data-cat="Literatur Kelabu"
+            >
+              Literatur Kelabu
+            </button>
+            <button
+              onclick="filterRefCategory('Katalog')"
+              class="cat-chip"
+              data-cat="Katalog"
+            >
+              Katalog
+            </button>
+            <button
+              onclick="filterRefCategory('Biografi')"
+              class="cat-chip"
+              data-cat="Biografi"
+            >
+              Biografi
+            </button>
+            <button
+              onclick="filterRefCategory('Buku Tahunan')"
+              class="cat-chip"
+              data-cat="Buku Tahunan"
+            >
+              Buku Tahunan
+            </button>
+            <button
+              onclick="filterRefCategory('Almanak')"
+              class="cat-chip"
+              data-cat="Almanak"
+            >
+              Almanak & Statistik
+            </button>
+          </div>
+
+          <!-- Books Grid -->
+          <p id="ref-count" class="text-sm text-gray-600 mb-2"></p>
+          <div id="ref-books-grid" class="border-t border-amber-300">
+            <!-- Rendered by JS -->
+          </div>
+          <div
+            id="ref-pagination"
+            class="flex flex-wrap items-center justify-center gap-2 mt-8"
+          ></div>
+
+          <!-- Empty state -->
+          <div id="ref-empty" class="hidden text-center py-16">
+            <i
+              class="ph-duotone ph-magnifying-glass text-5xl text-gray-300 mb-4"
+            ></i>
+            <p class="text-gray-500 text-lg font-heading">
+              Tidak ada referensi ditemukan
+            </p>
+            <p class="text-gray-400 text-sm mt-1">
+              Coba kata kunci atau kategori lain.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- FOOTER                                                            -->
+    <!-- ================================================================= -->
+    <footer class="bg-white border-t border-gray-200 py-8 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          class="flex flex-col md:flex-row items-center justify-between gap-4"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="bg-emerald-800 w-8 h-8 rounded-lg flex items-center justify-center text-white"
+            >
+              <i class="ph-bold ph-books text-sm"></i>
+            </div>
+            <span class="text-sm text-gray-500"
+              >© 2026 UPT Perpustakaan Universitas Negeri Malang</span
+            >
+          </div>
+          <div class="flex items-center gap-4 text-sm text-gray-500">
+            <a href="#" class="hover:text-gray-900 transition-colors"
+              >Kebijakan Privasi</a
+            >
+            <a href="#" class="hover:text-gray-900 transition-colors"
+              >Syarat & Ketentuan</a
+            >
+            <a href="#" class="hover:text-gray-900 transition-colors">Kontak</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ================================================================= -->
+    <!-- MODAL: DETAIL BUKU REFERENSI                                      -->
+    <!-- ================================================================= -->
+    <div
+      id="book-modal"
+      class="modal-overlay"
+      onclick="if (event.target === this) closeBookModal();"
+    >
+      <div class="modal-content" id="book-modal-content">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL: METADATA PDF                                               -->
+    <!-- ================================================================= -->
+    <div
+      id="metadata-modal"
+      class="modal-overlay"
+      onclick="if (event.target === this) closeMetadataModal();"
+    >
+      <div class="modal-content max-w-lg" id="metadata-modal-content">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL: CARI YANG MIRIP                                            -->
+    <!-- ================================================================= -->
+    <div
+      id="similar-modal"
+      class="modal-overlay"
+      onclick="if (event.target === this) closeSimilarModal();"
+    >
+      <div class="modal-content max-w-2xl" id="similar-modal-content">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+
+    <!-- MODAL: MASUK -->
+    <div
+      id="login-modal"
+      class="modal-overlay"
+      onclick="if (event.target === this) closeLoginModal();"
+    >
+      <div class="modal-content relative p-8 sm:p-12" style="max-width: 560px">
+        <button
+          type="button"
+          onclick="closeLoginModal()"
+          aria-label="Tutup"
+          class="absolute top-3 right-3 p-2 hover:bg-gray-100 rounded-xl cursor-pointer"
+        >
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+        <h2
+          class="text-center text-3xl text-[#2c3e50]"
+          style="
+            font-family: &quot;Public Sans&quot;, sans-serif;
+            font-weight: 700;
+          "
+        >
+          Masuk ke Akun Anda
+        </h2>
+        <p class="text-center text-[#5f7384] mt-2 mb-7 leading-snug">
+          Silakan masuk menggunakan email dan kata sandi yang telah terdaftar.
+        </p>
+        <form id="login-form" onsubmit="submitLogin(event)" novalidate>
+          <label for="login-email" class="block text-[#2c3e50] font-bold mb-2"
+            >Alamat Email:</label
+          >
+          <input
+            id="login-email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="contoh@domain.com"
+            class="w-full border border-[#cbd5e1] rounded-lg px-4 py-3 mb-5 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#263238]/30"
+          />
+          <label for="login-pass" class="block text-[#2c3e50] font-bold mb-2"
+            >Kata Sandi:</label
+          >
+          <input
+            id="login-pass"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Masukkan kata sandi"
+            class="w-full border border-[#cbd5e1] rounded-lg px-4 py-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#263238]/30"
+          />
+          <p
+            id="login-error"
+            role="alert"
+            class="hidden mt-3 text-sm text-red-600"
+          ></p>
+          <button
+            type="submit"
+            class="w-full mt-7 bg-[#263238] hover:bg-[#1c262b] text-white font-bold py-3.5 rounded-lg text-base cursor-pointer"
+          >
+            Masuk
+          </button>
+        </form>
+        <hr class="my-6 border-gray-100" />
+        <p class="text-center text-[#5f7384]">
+          Belum memiliki akun?
+          <button
+            type="button"
+            onclick="openRegisterModal()"
+            class="text-[#e67e22] font-bold hover:underline cursor-pointer"
+          >
+            Daftar di sini
+          </button>
+        </p>
+      </div>
+    </div>
+
+    <!-- MODAL: FORMULIR PENDAFTARAN ANGGOTA -->
+    <div
+      id="register-modal"
+      class="modal-overlay"
+      onclick="if (event.target === this) closeRegisterModal();"
+    >
+      <div class="modal-content relative p-8 sm:p-10" style="max-width: 560px">
+        <button
+          type="button"
+          onclick="closeRegisterModal()"
+          aria-label="Tutup"
+          class="absolute top-3 right-3 p-2 hover:bg-gray-100 rounded-xl cursor-pointer"
+        >
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+        <h2
+          class="text-center text-2xl sm:text-3xl text-[#2c3e50]"
+          style="
+            font-family: &quot;Public Sans&quot;, sans-serif;
+            font-weight: 700;
+          "
+        >
+          Formulir Pendaftaran Anggota
+        </h2>
+        <p class="text-center text-[#5f7384] text-sm mt-2 mb-6">
+          Isi data di bawah ini untuk membuat akun baru.
+        </p>
+        <form id="register-form" onsubmit="submitRegister(event)" novalidate>
+          <label
+            for="reg-name"
+            class="block text-[#2c3e50] font-bold text-sm mb-2"
+            >Nama Lengkap (Sesuai KTP/KTM):</label
+          >
+          <input
+            id="reg-name"
+            type="text"
+            required
+            autocomplete="name"
+            placeholder="Masukkan nama lengkap"
+            class="w-full border border-[#cbd5e1] rounded-lg px-4 py-3 mb-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#263238]/30"
+          />
+          <label
+            for="reg-email"
+            class="block text-[#2c3e50] font-bold text-sm mb-2"
+            >Alamat Email Aktif:</label
+          >
+          <input
+            id="reg-email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="contoh@domain.com"
+            class="w-full border border-[#cbd5e1] rounded-lg px-4 py-3 mb-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#263238]/30"
+          />
+          <label
+            for="reg-pass"
+            class="block text-[#2c3e50] font-bold text-sm mb-2"
+            >Kata Sandi Baru (minimal 6 karakter):</label
+          >
+          <input
+            id="reg-pass"
+            type="password"
+            required
+            minlength="6"
+            autocomplete="new-password"
+            placeholder="Masukkan kata sandi baru"
+            class="w-full border border-[#cbd5e1] rounded-lg px-4 py-3 mb-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#263238]/30"
+          />
+          <label
+            for="reg-kategori"
+            class="block text-[#2c3e50] font-bold text-sm mb-2"
+            >Kategori Anggota:</label
+          >
+          <select
+            id="reg-kategori"
+            required
+            class="w-full border border-[#cbd5e1] rounded-lg px-3 py-3 mb-4 text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#263238]/30"
+          >
+            <option value="">-- Pilih Kategori --</option>
+            <option>Mahasiswa</option>
+            <option>Dosen</option>
+            <option>Tenaga Kependidikan</option>
+            <option>Umum</option>
+          </select>
+          <fieldset class="mb-2">
+            <legend class="block text-[#2c3e50] font-bold text-sm mb-2">
+              Jenis Kelamin:
+            </legend>
+            <label
+              class="flex items-center gap-2 text-sm text-[#2c3e50] mb-2 cursor-pointer"
+              ><input
+                type="radio"
+                name="reg-gender"
+                value="Laki-laki"
+                class="accent-[#263238]"
+              />
+              Laki-laki</label
+            >
+            <label
+              class="flex items-center gap-2 text-sm text-[#2c3e50] cursor-pointer"
+              ><input
+                type="radio"
+                name="reg-gender"
+                value="Perempuan"
+                class="accent-[#263238]"
+              />
+              Perempuan</label
+            >
+          </fieldset>
+          <p
+            id="reg-error"
+            role="alert"
+            class="hidden mt-3 text-sm text-red-600"
+          ></p>
+          <button
+            type="submit"
+            class="w-full mt-6 bg-[#263238] hover:bg-[#1c262b] text-white font-bold py-3.5 rounded-lg text-base cursor-pointer"
+          >
+            Daftar
+          </button>
+        </form>
+        <hr class="my-6 border-gray-100" />
+        <p class="text-center text-sm text-[#5f7384]">
+          Sudah memiliki akun?
+          <button
+            type="button"
+            onclick="openLoginModal()"
+            class="text-[#e67e22] font-bold hover:underline cursor-pointer"
+          >
+            Masuk di sini
+          </button>
+        </p>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ================================================================= -->
+    <!-- JAVASCRIPT                                                        -->
+    <!-- ================================================================= -->
+    <script>
+      // ==================================================================
+      // DATA: Reference Books
+      // ==================================================================
+      const referenceBooks = [
+        {
+          id: 1,
+          title: "Ensiklopedia Ilmu Komputer Modern",
+          author: "Prof. Dr. Budi Rahardjo, M.Sc.",
+          isbn: "978-602-8519-01-7",
+          year: 2024,
+          edition: "Edisi ke-4",
+          publisher: "Penerbit Universitas Nusantara",
+          pages: 1248,
+          language: "Indonesia",
+          category: "Ensiklopedia",
+          cover: "",
+          coverClass: "book-cover",
+          rating: 4.7,
+          totalRatings: 142,
+          description:
+            "Ensiklopedia komprehensif yang mencakup seluruh bidang ilmu komputer modern, dari algoritma dasar hingga kecerdasan buatan, keamanan siber, dan komputasi kuantum.",
+          subjects: [
+            "Ilmu Komputer",
+            "Algoritma",
+            "Kecerdasan Buatan",
+            "Keamanan Siber",
+          ],
+          availability: "Tersedia di Ruang Referensi Lt.2",
+          callNumber: "REF 004 RAH e",
+          doi: "10.12345/enc-cs-2024",
+          reviews: [
+            {
+              name: "Ahmad Fauzi",
+              date: "12 Okt 2024",
+              rating: 5,
+              text: "Sangat lengkap dan up-to-date. Penjelasan topik AI dan machine learning-nya sangat bagus. Cocok untuk mahasiswa S1 maupun S2 informatika.",
+              avatar: "AF",
+            },
+            {
+              name: "Siti Nurhaliza",
+              date: "5 Sep 2024",
+              rating: 4,
+              text: "Referensi yang sangat bagus. Sedikit tebal tapi setiap bab terstruktur dengan baik. Index-nya memudahkan pencarian topik spesifik.",
+              avatar: "SN",
+            },
+            {
+              name: "Rizky Pratama",
+              date: "28 Agu 2024",
+              rating: 5,
+              text: "Wajib ada di meja belajar setiap mahasiswa informatika. Daftar pustaka di setiap bab sangat membantu untuk riset lanjutan.",
+              avatar: "RP",
+            },
+          ],
+        },
+        {
+          id: 2,
+          title: "Kamus Besar Istilah Kedokteran",
+          author: "dr. Kartini Soeharso, Sp.PD-KR",
+          isbn: "978-602-8519-02-4",
+          year: 2023,
+          edition: "Edisi ke-6",
+          publisher: "Penerbit Medika Nusantara",
+          pages: 892,
+          language: "Indonesia - Inggris - Latin",
+          category: "Kamus",
+          cover: "",
+          coverClass: "book-cover book-cover-alt",
+          rating: 4.5,
+          totalRatings: 98,
+          description:
+            "Kamus trilingual (Indonesia-Inggris-Latin) yang memuat lebih dari 45.000 istilah kedokteran, anatomi, farmakologi, dan bidang klinis.",
+          subjects: [
+            "Kedokteran",
+            "Terminologi Medis",
+            "Anatomi",
+            "Farmakologi",
+          ],
+          availability: "Tersedia di Ruang Referensi Lt.3",
+          callNumber: "REF 610.3 SOE k",
+          doi: "10.12345/dict-med-2023",
+          reviews: [
+            {
+              name: "dr. Maya Putri",
+              date: "20 Nov 2024",
+              rating: 5,
+              text: "Sangat membantu untuk memahami istilah medis dalam bahasa Latin. Terjemahan trilingual-nya akurat dan konsisten.",
+              avatar: "MP",
+            },
+            {
+              name: "Farid Hidayat",
+              date: "3 Okt 2024",
+              rating: 4,
+              text: "Kamus yang sangat lengkap. Beberapa istilah baru di bidang genetika molekuler belum masuk, tapi secara keseluruhan sangat baik.",
+              avatar: "FH",
+            },
+          ],
+        },
+        {
+          id: 3,
+          title: "Atlas Geografi Indonesia Terpadu",
+          author: "Prof. Dr. Ir. Surono, M.Sc.",
+          isbn: "978-602-8519-03-1",
+          year: 2024,
+          edition: "Edisi ke-3",
+          publisher: "Badan Informasi Geospasial",
+          pages: 456,
+          language: "Indonesia",
+          category: "Atlas",
+          cover: "",
+          coverClass: "book-cover book-cover-teal",
+          rating: 4.8,
+          totalRatings: 67,
+          description:
+            "Atlas geografi komprehensif Indonesia yang memuat peta tematik, data demografis, geologi, iklim, dan sumber daya alam seluruh wilayah NKRI.",
+          subjects: [
+            "Geografi",
+            "Kartografi",
+            "Geologi",
+            "Demografi Indonesia",
+          ],
+          availability: "Tersedia di Ruang Referensi Lt.2",
+          callNumber: "REF 912 SUR a",
+          doi: "10.12345/atlas-geo-2024",
+          reviews: [
+            {
+              name: "Dewi Kartika",
+              date: "15 Nov 2024",
+              rating: 5,
+              text: "Peta-petanya sangat detail dan berwarna. Data demografisnya terbaru hasil sensus 2024. Sangat berguna untuk penelitian geografi.",
+              avatar: "DK",
+            },
+            {
+              name: "Hendra Gunawan",
+              date: "1 Okt 2024",
+              rating: 5,
+              text: "Atlas terbaik tentang Indonesia. Penggambaran lempeng tektonik dan jalur gunung api sangat informatif.",
+              avatar: "HG",
+            },
+          ],
+        },
+        {
+          id: 4,
+          title: "Handbook of Artificial Intelligence & Machine Learning",
+          author: "Dr. Sarah Chen, Ph.D.",
+          isbn: "978-1-4842-6789-5",
+          year: 2024,
+          edition: "2nd Edition",
+          publisher: "Springer Nature",
+          pages: 1024,
+          language: "English",
+          category: "Handbook",
+          cover: "",
+          coverClass: "book-cover book-cover-warm",
+          rating: 4.9,
+          totalRatings: 234,
+          description:
+            "Comprehensive handbook covering all aspects of AI and ML, including deep learning, NLP, computer vision, reinforcement learning, and ethical AI.",
+          subjects: [
+            "Artificial Intelligence",
+            "Machine Learning",
+            "Deep Learning",
+            "NLP",
+          ],
+          availability: "Tersedia di Ruang Referensi Lt.2",
+          callNumber: "REF 006.3 CHE h",
+          doi: "10.1007/978-1-4842-6789-5",
+          reviews: [
+            {
+              name: "Prof. Andi Wijaya",
+              date: "8 Nov 2024",
+              rating: 5,
+              text: "The definitive reference for AI/ML practitioners and researchers. Every chapter is written by leading experts in the field. Highly recommended.",
+              avatar: "AW",
+            },
+            {
+              name: "Lina Sari, M.Kom",
+              date: "22 Okt 2024",
+              rating: 5,
+              text: "Buku handbook terbaik tentang AI. Pembahasan tentang transformer architecture dan LLM sangat komprehensif dan terkini.",
+              avatar: "LS",
+            },
+            {
+              name: "Bimo Kresno",
+              date: "10 Sep 2024",
+              rating: 4,
+              text: "Sangat bagus untuk memahami fondasi teori. Kode contoh dalam Python sangat membantu. Beberapa bab cukup teknis untuk pemula.",
+              avatar: "BK",
+            },
+          ],
+        },
+        {
+          id: 5,
+          title: "Ensiklopedia Hukum Tata Negara",
+          author: "Prof. Dr. Jimly Asshiddiqie, S.H.",
+          isbn: "978-602-8519-05-5",
+          year: 2023,
+          edition: "Edisi ke-2",
+          publisher: "Konstitusi Press",
+          pages: 786,
+          language: "Indonesia",
+          category: "Ensiklopedia",
+          cover: "",
+          coverClass: "book-cover book-cover-slate",
+          rating: 4.6,
+          totalRatings: 89,
+          description:
+            "Ensiklopedia yang memuat konsep, teori, dan praktik hukum tata negara Indonesia dan perbandingan dengan sistem ketatanegaraan di berbagai negara.",
+          subjects: [
+            "Hukum Tata Negara",
+            "Konstitusi",
+            "Demokrasi",
+            "Lembaga Negara",
+          ],
+          availability: "Tersedia di Ruang Referensi Lt.3",
+          callNumber: "REF 342 ASS e",
+          doi: "10.12345/enc-law-2023",
+          reviews: [
+            {
+              name: "Ratna Dewi, S.H.",
+              date: "1 Nov 2024",
+              rating: 5,
+              text: "Referensi wajib untuk mahasiswa hukum. Pembahasan tentang MK dan judicial review sangat mendalam dan praktis.",
+              avatar: "RD",
+            },
+            {
+              name: "Bagus Prakoso",
+              date: "15 Sep 2024",
+              rating: 4,
+              text: "Ensiklopedia yang sangat berharga. Perbandingan sistem konstitusi antar negara sangat membantu untuk tugas mata kuliah perbandingan HTN.",
+              avatar: "BP",
+            },
+          ],
+        },
+        {
+          id: 6,
+          title: "Kamus Istilah Ekonomi & Bisnis",
+          author: "Dr. Rhenald Kasali, Ph.D.",
+          isbn: "978-602-8519-06-2",
+          year: 2024,
+          edition: "Edisi ke-5",
+          publisher: "Gramedia Pustaka Utama",
+          pages: 654,
+          language: "Indonesia - Inggris",
+          category: "Kamus",
+          cover: "",
+          coverClass: "book-cover book-cover-rose",
+          rating: 4.3,
+          totalRatings: 76,
+          description:
+            "Kamus bilingual yang mencakup lebih dari 30.000 istilah ekonomi, bisnis, keuangan, perbankan, dan manajemen dengan contoh penggunaan kontekstual.",
+          subjects: ["Ekonomi", "Bisnis", "Keuangan", "Manajemen"],
+          availability: "Tersedia di Ruang Referensi Lt.2",
+          callNumber: "REF 330.03 KAS k",
+          doi: "10.12345/dict-econ-2024",
+          reviews: [
+            {
+              name: "Rina Marlina, M.M.",
+              date: "25 Okt 2024",
+              rating: 4,
+              text: "Kamus yang sangat praktis untuk mahasiswa ekonomi. Contoh penggunaan istilah dalam konteks bisnis Indonesia sangat relevan.",
+              avatar: "RM",
+            },
+            {
+              name: "Dimas Aryo",
+              date: "8 Sep 2024",
+              rating: 5,
+              text: "Update istilah fintech dan ekonomi digital di edisi terbaru ini sangat menarik. Recommended untuk pelaku bisnis startup juga.",
+              avatar: "DA",
+            },
+          ],
+        },
+        {
+          id: 7,
+          title: "Handbook Metode Penelitian Sosial",
+          author: "Prof. Dr. Burhan Bungin, M.Si.",
+          isbn: "978-602-8519-07-9",
+          year: 2024,
+          edition: "Edisi ke-3",
+          publisher: "Kencana Prenada Media",
+          pages: 568,
+          language: "Indonesia",
+          category: "Handbook",
+          cover: "",
+          coverClass: "book-cover book-cover-alt",
+          rating: 4.4,
+          totalRatings: 112,
+          description:
+            "Panduan lengkap metode penelitian kualitatif dan kuantitatif untuk ilmu sosial, dilengkapi contoh desain penelitian dan analisis data.",
+          subjects: [
+            "Metodologi Penelitian",
+            "Penelitian Kualitatif",
+            "Penelitian Kuantitatif",
+            "Statistik Sosial",
+          ],
+          availability: "Tersedia di Ruang Referensi Lt.2",
+          callNumber: "REF 300.72 BUN h",
+          doi: "10.12345/hb-research-2024",
+          reviews: [
+            {
+              name: "Ani Suryani, M.Si.",
+              date: "18 Nov 2024",
+              rating: 5,
+              text: "Buku handbook terbaik untuk metodologi penelitian di Indonesia. Penjelasan mixed-methods research-nya sangat jelas dan aplikatif.",
+              avatar: "AS",
+            },
+            {
+              name: "Yusuf Rahman",
+              date: "2 Okt 2024",
+              rating: 4,
+              text: "Sangat membantu untuk menyusun proposal skripsi. Contoh instrumen penelitian dan teknik analisis datanya lengkap.",
+              avatar: "YR",
+            },
+          ],
+        },
+        {
+          id: 8,
+          title: "Direktori Perguruan Tinggi Indonesia",
+          author: "Direktorat Jenderal Dikti",
+          isbn: "978-602-8519-08-6",
+          year: 2024,
+          edition: "Edisi 2024",
+          publisher: "Kemendikbudristek RI",
+          pages: 1450,
+          language: "Indonesia",
+          category: "Direktori",
+          cover: "",
+          coverClass: "book-cover book-cover-teal",
+          rating: 4.1,
+          totalRatings: 45,
+          description:
+            "Direktori lengkap seluruh perguruan tinggi di Indonesia: universitas, institut, politeknik, sekolah tinggi, dan akademi, beserta data akreditasi.",
+          subjects: [
+            "Pendidikan Tinggi",
+            "Akreditasi",
+            "Perguruan Tinggi",
+            "Direktori",
+          ],
+          availability: "Tersedia di Ruang Referensi Lt.1",
+          callNumber: "REF 378.598 DIR d",
+          doi: "10.12345/dir-pt-2024",
+          reviews: [
+            {
+              name: "Wulan Sari",
+              date: "5 Nov 2024",
+              rating: 4,
+              text: "Data akreditasi terbaru sangat membantu untuk membandingkan prodi antar kampus. Format direktorinya mudah dinavigasi.",
+              avatar: "WS",
+            },
+          ],
+        },
+      ];
+
+      // Koleksi tambahan (total 30 koleksi)
+      const _extra = [
+        // [kategori, judul, penulis, penerbit, tahun, halaman, DDC, lantai, subjek, deskripsi, rating, jml ulasan]
+        [
+          "Ensiklopedia",
+          "Ensiklopedia Hukum Indonesia",
+          "Prof. Dr. Maria Farida, S.H.",
+          "Penerbit Yustisia Nusantara",
+          2022,
+          1020,
+          "340.03",
+          2,
+          "Hukum,Perundang-undangan,Tata Negara",
+          "Ensiklopedia berisi lema hukum pidana, perdata, tata negara, dan hukum bisnis lengkap dengan rujukan peraturan.",
+          4.4,
+          76,
+        ],
+        [
+          "Kamus",
+          "Kamus Istilah Teknik Sipil dan Arsitektur",
+          "Ir. Hendra Gunawan, M.T.",
+          "Penerbit Rekayasa Bangun",
+          2021,
+          640,
+          "624.03",
+          3,
+          "Teknik Sipil,Arsitektur,Konstruksi",
+          "Kamus dwibahasa Indonesia-Inggris untuk istilah struktur, material, dan manajemen konstruksi.",
+          4.2,
+          52,
+        ],
+        [
+          "Atlas",
+          "Atlas Anatomi Manusia Berwarna",
+          "dr. Lestari Wibowo, Sp.An",
+          "Penerbit Medika Nusantara",
+          2023,
+          520,
+          "611.0022",
+          3,
+          "Anatomi,Kedokteran,Ilustrasi Medis",
+          "Atlas anatomi dengan ilustrasi berwarna per sistem organ beserta keterangan klinis ringkas.",
+          4.8,
+          133,
+        ],
+        [
+          "Handbook",
+          "Handbook Statistika Penelitian Sosial",
+          "Dr. Rina Kusumawati, M.Si.",
+          "Penerbit Universitas Nusantara",
+          2022,
+          780,
+          "519.5",
+          1,
+          "Statistika,Metodologi Penelitian,Ilmu Sosial",
+          "Panduan rujukan uji statistik, pengolahan data survei, dan interpretasi hasil untuk penelitian sosial.",
+          4.3,
+          64,
+        ],
+        [
+          "Handbook",
+          "Manual Laboratorium Kimia Analitik",
+          "Dr. Ir. Teguh Santoso, M.Sc.",
+          "Penerbit Sains Terapan",
+          2023,
+          410,
+          "543.0028",
+          2,
+          "Kimia Analitik,Laboratorium,Keselamatan Kerja",
+          "Manual prosedur analisis kimia, kalibrasi alat, dan keselamatan kerja laboratorium.",
+          4.0,
+          38,
+        ],
+        [
+          "Direktori",
+          "Direktori Jurnal Ilmiah Terakreditasi Indonesia",
+          "Pusat Data Riset Nasional",
+          "Kemendikbudristek RI",
+          2025,
+          380,
+          "050.025",
+          1,
+          "Jurnal Ilmiah,Akreditasi,Publikasi",
+          "Direktori jurnal ilmiah nasional beserta peringkat akreditasi, pengelola, dan bidang kajian.",
+          4.1,
+          41,
+        ],
+        [
+          "Literatur Kelabu",
+          "Laporan Penelitian: Dampak Perubahan Iklim terhadap Pertanian Pesisir Jawa Timur",
+          "Tim Peneliti LPPM",
+          "LPPM Universitas Nusantara",
+          2024,
+          186,
+          "338.1",
+          1,
+          "Perubahan Iklim,Pertanian,Laporan Penelitian",
+          "Laporan akhir penelitian hibah internal mengenai pergeseran musim tanam dan produktivitas lahan pesisir.",
+          4.2,
+          19,
+        ],
+        [
+          "Literatur Kelabu",
+          "Prosiding Seminar Nasional Teknologi Informasi 2023",
+          "Panitia SNTI 2023",
+          "Fakultas Ilmu Komputer, Universitas Nusantara",
+          2023,
+          512,
+          "004",
+          1,
+          "Teknologi Informasi,Prosiding,Seminar",
+          "Kumpulan makalah terpilih seminar nasional bidang rekayasa perangkat lunak, data, dan jaringan.",
+          4.0,
+          23,
+        ],
+        [
+          "Literatur Kelabu",
+          "Tesis: Model Prediksi Banjir Berbasis Machine Learning di DAS Brantas",
+          "Dewi Anggraini, S.T., M.T.",
+          "Sekolah Pascasarjana Universitas Nusantara",
+          2024,
+          142,
+          "551.489",
+          1,
+          "Hidrologi,Machine Learning,Tesis",
+          "Tesis magister yang membandingkan beberapa algoritma prediksi debit sungai untuk peringatan dini banjir.",
+          4.5,
+          17,
+        ],
+        [
+          "Literatur Kelabu",
+          "Skripsi: Analisis Kepuasan Pengguna Layanan Perpustakaan Digital Perguruan Tinggi",
+          "Muhammad Rizal Fahmi",
+          "Fakultas Ilmu Budaya Universitas Nusantara",
+          2023,
+          98,
+          "025.5",
+          1,
+          "Ilmu Perpustakaan,Kepuasan Pengguna,Skripsi",
+          "Skripsi tentang persepsi mahasiswa terhadap kualitas layanan dan koleksi perpustakaan digital.",
+          3.9,
+          12,
+        ],
+        [
+          "Literatur Kelabu",
+          "Disertasi: Pengelolaan Sumber Daya Air Berkelanjutan di Kawasan Karst",
+          "Dr. Ir. Bambang Wicaksono, M.Sc.",
+          "Sekolah Pascasarjana Universitas Nusantara",
+          2022,
+          310,
+          "333.91",
+          1,
+          "Sumber Daya Air,Karst,Disertasi",
+          "Disertasi doktoral tentang model tata kelola air di kawasan karst dengan studi kasus di Jawa Timur.",
+          4.6,
+          15,
+        ],
+        [
+          "Literatur Kelabu",
+          "Laporan Teknis Evaluasi Jaringan Irigasi Daerah Irigasi Sampean Baru",
+          "Balai Teknik Irigasi",
+          "Kementerian Pekerjaan Umum dan Perumahan Rakyat",
+          2023,
+          124,
+          "631.7",
+          1,
+          "Irigasi,Laporan Teknis,Evaluasi",
+          "Laporan evaluasi kinerja saluran, bangunan bagi, dan efisiensi distribusi air irigasi.",
+          3.8,
+          9,
+        ],
+        [
+          "Literatur Kelabu",
+          "White Paper Transformasi Digital Layanan Publik Daerah",
+          "Pusat Kajian Tata Kelola Pemerintahan",
+          "Universitas Nusantara",
+          2024,
+          64,
+          "352.38",
+          1,
+          "Transformasi Digital,Layanan Publik,White Paper",
+          "Kertas kebijakan tentang peta jalan digitalisasi layanan publik di tingkat kabupaten dan kota.",
+          4.1,
+          14,
+        ],
+        [
+          "Literatur Kelabu",
+          "Kajian Naskah Akademik Raperda Pengelolaan Sampah Kota Malang",
+          "Tim Perancang Naskah Akademik",
+          "Pusat Studi Hukum dan Kebijakan",
+          2022,
+          148,
+          "344.046",
+          1,
+          "Naskah Akademik,Persampahan,Kebijakan Daerah",
+          "Naskah akademik penyusunan rancangan peraturan daerah tentang pengurangan dan penanganan sampah.",
+          4.0,
+          11,
+        ],
+        [
+          "Almanak",
+          "Statistik Indonesia 2025",
+          "Badan Pusat Statistik",
+          "Badan Pusat Statistik",
+          2025,
+          960,
+          "315.98",
+          1,
+          "Statistik,Demografi,Ekonomi",
+          "Publikasi tahunan data kependudukan, ekonomi, pertanian, pendidikan, dan kesehatan nasional.",
+          4.6,
+          57,
+        ],
+        [
+          "Almanak",
+          "Almanak Nasional Indonesia",
+          "Tim Redaksi Almanak",
+          "Penerbit Pustaka Negeri",
+          2024,
+          640,
+          "031",
+          1,
+          "Almanak,Data Nasional,Profil Daerah",
+          "Almanak berisi profil lembaga negara, pemerintah daerah, dan kalender peristiwa nasional.",
+          4.1,
+          26,
+        ],
+        [
+          "Almanak",
+          "Indikator Kesejahteraan Rakyat Jawa Timur",
+          "BPS Provinsi Jawa Timur",
+          "BPS Provinsi Jawa Timur",
+          2024,
+          420,
+          "315.98",
+          1,
+          "Statistik Daerah,Kesejahteraan,Jawa Timur",
+          "Data indikator kependudukan, pendidikan, kesehatan, dan pengeluaran rumah tangga tingkat provinsi.",
+          4.2,
+          20,
+        ],
+        [
+          "Buku Tahunan",
+          "Buku Tahunan Pendidikan Tinggi Indonesia",
+          "Pusat Data dan Teknologi Informasi",
+          "Kemendikbudristek RI",
+          2024,
+          360,
+          "378.598",
+          1,
+          "Pendidikan Tinggi,Statistik,Mahasiswa",
+          "Statistik tahunan jumlah perguruan tinggi, program studi, dosen, dan mahasiswa di Indonesia.",
+          4.0,
+          24,
+        ],
+        [
+          "Katalog",
+          "Katalog Induk Perpustakaan Perguruan Tinggi Indonesia",
+          "Tim Katalog Nasional",
+          "Perpustakaan Nasional RI",
+          2024,
+          540,
+          "017",
+          1,
+          "Katalog,Bibliografi,Perpustakaan",
+          "Katalog induk yang memetakan koleksi buku dan terbitan berkala di perpustakaan perguruan tinggi se-Indonesia.",
+          4.3,
+          33,
+        ],
+        [
+          "Katalog",
+          "Katalog Naskah Kuno Nusantara Koleksi Jawa Timur",
+          "Tim Filologi Universitas Nusantara",
+          "Pusat Studi Naskah Nusantara",
+          2022,
+          380,
+          "091",
+          1,
+          "Naskah Kuno,Filologi,Katalog",
+          "Katalog deskriptif naskah kuno beserta lokasi simpan, kondisi fisik, bahasa, dan ringkasan isi.",
+          4.4,
+          21,
+        ],
+        [
+          "Katalog",
+          "Katalog Penerbit Buku Ilmiah Indonesia",
+          "Asosiasi Penerbit Perguruan Tinggi",
+          "Asosiasi Penerbit Perguruan Tinggi",
+          2023,
+          290,
+          "070.5",
+          1,
+          "Penerbit,Katalog,Buku Ilmiah",
+          "Daftar penerbit buku ilmiah dan terbitan unggulannya, lengkap dengan kontak dan bidang spesialisasi.",
+          4.0,
+          16,
+        ],
+        [
+          "Biografi",
+          "Biografi Tokoh Pendidikan Indonesia",
+          "Tim Penyusun Biografi Nasional",
+          "Penerbit Pustaka Negeri",
+          2023,
+          520,
+          "920",
+          1,
+          "Biografi,Tokoh Pendidikan,Sejarah",
+          "Riwayat hidup dan pemikiran para tokoh yang membentuk dunia pendidikan Indonesia dari masa ke masa.",
+          4.5,
+          48,
+        ],
+        [
+          "Biografi",
+          "Biografi Ilmuwan dan Cendekiawan Indonesia",
+          "Dr. Laksmi Wardhani, M.Hum.",
+          "Penerbit Universitas Nusantara",
+          2022,
+          610,
+          "920",
+          1,
+          "Biografi,Ilmuwan,Cendekiawan",
+          "Kumpulan biografi ringkas ilmuwan Indonesia beserta bidang keahlian dan karya utamanya.",
+          4.4,
+          37,
+        ],
+        [
+          "Biografi",
+          "Biografi Pahlawan Nasional dari Jawa Timur",
+          "Tim Sejarah Daerah Jawa Timur",
+          "Dinas Kebudayaan Provinsi Jawa Timur",
+          2021,
+          420,
+          "923.2",
+          1,
+          "Biografi,Pahlawan Nasional,Sejarah Lokal",
+          "Profil perjuangan dan latar belakang para pahlawan nasional yang berasal dari Jawa Timur.",
+          4.2,
+          29,
+        ],
+        [
+          "Buku Tahunan",
+          "Buku Tahunan Universitas Nusantara 2024",
+          "Biro Humas dan Kerja Sama",
+          "Universitas Nusantara",
+          2024,
+          280,
+          "378.598",
+          1,
+          "Buku Tahunan,Universitas,Profil Kampus",
+          "Rekam jejak kegiatan akademik, penelitian, dan kemahasiswaan Universitas Nusantara sepanjang tahun 2024.",
+          4.1,
+          26,
+        ],
+        [
+          "Buku Tahunan",
+          "Buku Tahunan Riset dan Inovasi Nasional 2024",
+          "Pusat Data Riset Nasional",
+          "Kemendikbudristek RI",
+          2024,
+          340,
+          "507.2",
+          1,
+          "Buku Tahunan,Riset,Inovasi",
+          "Ringkasan capaian riset, publikasi, dan paten nasional beserta indikator kinerja tahunan.",
+          4.2,
+          22,
+        ],
+      ];
+      const _covers = [
+        "book-cover",
+        "book-cover book-cover-alt",
+        "book-cover book-cover-warm",
+        "book-cover book-cover-teal",
+        "book-cover book-cover-rose",
+        "book-cover book-cover-slate",
+      ];
+      _extra.forEach((e, i) => {
+        const id = 9 + i,
+          [
+            category,
+            title,
+            author,
+            publisher,
+            year,
+            pages,
+            ddc,
+            floor,
+            subj,
+            description,
+            rating,
+            totalRatings,
+          ] = e;
+        const lk = category === "Literatur Kelabu",
+          w = title
+            .replace(/^[A-Za-z ]+: /, "")
+            .replace(/[^A-Za-z]/g, "")
+            .slice(0, 3)
+            .toUpperCase();
+        referenceBooks.push({
+          id,
+          title,
+          author,
+          isbn: lk
+            ? "— (literatur kelabu)"
+            : `978-602-8519-${String(id).padStart(2, "0")}-${(id * 7) % 10}`,
+          year,
+          edition: lk ? "Cetakan tunggal" : "Edisi " + year,
+          publisher,
+          pages,
+          language: "Indonesia",
+          category,
+          cover: "",
+          coverClass: _covers[id % _covers.length],
+          rating,
+          totalRatings,
+          description,
+          subjects: subj.split(","),
+          availability: lk
+            ? "Tersedia di Ruang Literatur Kelabu Lt.1"
+            : "Tersedia di Ruang Referensi Lt." + floor,
+          callNumber: `${lk ? "LK" : "REF"} ${ddc} ${w} ${title[0].toLowerCase()}`,
+          doi: lk ? "—" : `10.12345/ref-${id}-${year}`,
+          reviews: [],
+        });
+      });
+
+      // ==================================================================
+      // NAVIGATION
+      // ==================================================================
+      const LS = { user: "perpus_user", data: "perpus_data_v3" };
+      let openBookId = null,
+        currentUser = null,
+        reviewFilter = 0;
+      function lsGet(k) {
+        try {
+          return JSON.parse(localStorage.getItem(k));
+        } catch (e) {
+          return null;
+        }
+      }
+      function lsSet(k, v) {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+        } catch (e) {}
+      }
+      function esc(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+      function initials(n) {
+        return n
+          .trim()
+          .split(/\s+/)
+          .map((w) => w[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase();
+      }
+      function recalc(b) {
+        const st = [1, 2, 3, 4, 5];
+        b.totalRatings = st.reduce((a, s) => a + b.counts[s], 0);
+        b.rating = b.totalRatings
+          ? Math.round(
+              (st.reduce((a, s) => a + s * b.counts[s], 0) / b.totalRatings) *
+                10,
+            ) / 10
+          : 0;
+      }
+      referenceBooks.forEach((b) => {
+        const d = generateRatingDistribution(b.rating, b.totalRatings);
+        b.counts = {};
+        let used = 0;
+        [5, 4, 3, 2, 1].forEach((s) => {
+          b.counts[s] = Math.round((b.totalRatings * d[s]) / 100);
+          used += b.counts[s];
+        });
+        b.counts[4] += b.totalRatings - used;
+        recalc(b);
+      });
+
+      // ---------- Ulasan contoh: setiap bintang (1-5) yang punya rating mendapat ulasan tertulis ----------
+      const _NAMES = [
+        "Nadia Putri",
+        "Rudi Hartono",
+        "Putri Ayu Lestari",
+        "Galih Permana",
+        "Intan Maharani",
+        "Fajar Nugroho",
+        "Dian Kusuma",
+        "Yoga Saputra",
+        "Citra Anggraini",
+        "Eko Prasetyo",
+        "Layla Azzahra",
+        "Wahyu Hidayat",
+        "Mega Safitri",
+        "Aditya Ramadhan",
+        "Nurul Fadilah",
+        "Kevin Santoso",
+      ];
+      const _DATES = [
+        "3 Nov 2026",
+        "19 Okt 2026",
+        "7 Okt 2026",
+        "22 Sep 2026",
+        "14 Sep 2026",
+        "30 Agu 2026",
+        "11 Agu 2026",
+        "26 Jul 2026",
+        "9 Jun 2026",
+        "17 Mei 2026",
+        "2 Apr 2026",
+        "21 Feb 2026",
+      ];
+      const _TPL = {
+        5: [
+          "Referensi yang sangat lengkap dan mudah dirujuk. Sangat membantu untuk tugas dan penelitian saya.",
+          "Isinya akurat dan tersusun rapi. Wajib dibaca di ruang referensi sebelum mulai menulis.",
+          "Indeks dan daftar pustakanya memudahkan penelusuran topik. Sangat bermanfaat.",
+        ],
+        4: [
+          "Isinya bagus dan komprehensif, hanya saja karena hanya bisa dibaca di tempat waktu saya jadi terbatas.",
+          "Cukup lengkap. Beberapa bagian bisa diperbarui, tetapi secara umum sangat membantu.",
+        ],
+        3: [
+          "Cukup membantu, namun beberapa bagian terasa kurang mendalam untuk kebutuhan riset lanjutan.",
+          "Isinya standar. Bagus untuk gambaran umum, kurang untuk detail teknis.",
+        ],
+        2: [
+          "Sebagian data terasa kurang mutakhir dan topik tertentu sulit ditemukan.",
+        ],
+        1: [
+          "Kurang sesuai harapan. Informasi yang saya cari tidak ada di edisi ini.",
+        ],
+      };
+      const _MAXSEED = { 5: 3, 4: 2, 3: 2, 2: 1, 1: 1 };
+      referenceBooks.forEach((b) => {
+        let n = 0;
+        [5, 4, 3, 2, 1].forEach((s) => {
+          const have = b.reviews.filter((r) => r.rating === s).length;
+          const target = Math.min(b.counts[s], _MAXSEED[s]);
+          for (let k = have; k < target; k++, n++) {
+            const nm = _NAMES[(b.id * 5 + n) % _NAMES.length];
+            b.reviews.push({
+              name: nm,
+              avatar: initials(nm),
+              date: _DATES[(b.id + n * 3 + s) % _DATES.length],
+              rating: s,
+              text: _TPL[s][(b.id + k) % _TPL[s].length],
+            });
+          }
+        });
+      });
+      (lsGet(LS.data) || []).forEach((s) => {
+        const b = referenceBooks.find((x) => x.id === s.id);
+        if (b && s.counts && s.reviews) {
+          b.counts = s.counts;
+          b.reviews = s.reviews;
+          recalc(b);
+        }
+      });
+      function saveData() {
+        lsSet(
+          LS.data,
+          referenceBooks.map((b) => ({
+            id: b.id,
+            counts: b.counts,
+            reviews: b.reviews,
+          })),
+        );
+      }
+
+      // ---------- AUTH: MASUK & DAFTAR (email + kata sandi, mode demo) ----------
+      // Mode demo: akun dan kata sandi (sudah di-hash) hanya tersimpan di browser ini (localStorage).
+      // Untuk produksi, ganti dengan autentikasi di sisi server (hash di server, HTTPS, sesi aman).
+      const LS_ACC = "perpus_accounts_v2";
+      function getAccounts() {
+        return lsGet(LS_ACC) || {};
+      }
+      async function hashPw(pw, email) {
+        const txt = "perpus|" + email + "|" + pw;
+        try {
+          const buf = await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(txt),
+          );
+          return Array.from(new Uint8Array(buf))
+            .map((x) => x.toString(16).padStart(2, "0"))
+            .join("");
+        } catch (e) {
+          return "x" + btoa(unescape(encodeURIComponent(txt)));
+        }
+      }
+      function showFormError(id, msg) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+      function clearFormError(id) {
+        document.getElementById(id).classList.add("hidden");
+      }
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      currentUser = lsGet(LS.user);
+      function renderAuth() {
+        const el = document.getElementById("auth-area"),
+          mob = document.getElementById("mobile-auth");
+        el.innerHTML = currentUser
+          ? `<div class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-gray-200 bg-gray-50">
+             <div class="w-8 h-8 rounded-full bg-emerald-800 text-white flex items-center justify-center text-xs font-bold shrink-0">${esc(initials(currentUser.name))}</div>
+             <span class="text-sm font-semibold max-w-[96px] sm:max-w-[180px] truncate">${esc(currentUser.name)}</span>
+           </div>
+           <button onclick="logout()" class="text-xs sm:text-sm font-semibold text-gray-600 hover:text-red-600 px-2 py-2 cursor-pointer">Keluar</button>`
+          : `<button onclick="openRegisterModal()" class="hidden sm:inline-flex border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2.5 rounded-xl text-sm font-semibold items-center gap-2 cursor-pointer"><i class="ph-bold ph-user-plus text-base"></i><span>Buat Akun</span></button>
+           <button onclick="openLoginModal()" class="bg-emerald-800 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"><i class="ph-bold ph-sign-in text-base"></i><span>Masuk</span></button>`;
+        mob.innerHTML = currentUser
+          ? ""
+          : `<button onclick="openRegisterModal(); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-lg text-sm flex items-center gap-2 hover:bg-gray-50"><i class="ph ph-user-plus text-base"></i> Buat Akun</button>`;
+      }
+      async function submitLogin(e) {
+        e.preventDefault();
+        const email = document
+          .getElementById("login-email")
+          .value.trim()
+          .toLowerCase();
+        const pw = document.getElementById("login-pass").value;
+        if (!EMAIL_RE.test(email) || !pw) {
+          showFormError(
+            "login-error",
+            "Isi alamat email yang valid dan kata sandi.",
+          );
+          return;
+        }
+        const acc = getAccounts()[email];
+        if (!acc || acc.hash !== (await hashPw(pw, email))) {
+          showFormError(
+            "login-error",
+            'Email atau kata sandi salah. Belum punya akun? Klik "Daftar di sini".',
+          );
+          return;
+        }
+        setUser({ name: acc.name, id: "u:" + email, email });
+      }
+      async function submitRegister(e) {
+        e.preventDefault();
+        const name = document.getElementById("reg-name").value.trim();
+        const email = document
+          .getElementById("reg-email")
+          .value.trim()
+          .toLowerCase();
+        const pw = document.getElementById("reg-pass").value;
+        const kategori = document.getElementById("reg-kategori").value;
+        const g = document.querySelector('input[name="reg-gender"]:checked');
+        if (!name)
+          return showFormError("reg-error", "Nama lengkap wajib diisi.");
+        if (!EMAIL_RE.test(email))
+          return showFormError(
+            "reg-error",
+            "Masukkan alamat email aktif yang valid.",
+          );
+        if (pw.length < 6)
+          return showFormError("reg-error", "Kata sandi minimal 6 karakter.");
+        if (!kategori)
+          return showFormError("reg-error", "Pilih kategori anggota.");
+        if (!g) return showFormError("reg-error", "Pilih jenis kelamin.");
+        const acc = getAccounts();
+        if (acc[email])
+          return showFormError(
+            "reg-error",
+            "Email ini sudah terdaftar. Silakan masuk.",
+          );
+        acc[email] = {
+          name,
+          email,
+          hash: await hashPw(pw, email),
+          kategori,
+          gender: g.value,
+          created: Date.now(),
+        };
+        lsSet(LS_ACC, acc);
+        showToast("Akun berhasil dibuat.");
+        setUser({ name, id: "u:" + email, email });
+      }
+      function openLoginModal() {
+        closeRegisterModal();
+        document.getElementById("login-form").reset();
+        clearFormError("login-error");
+        document.getElementById("login-modal").classList.add("active");
+      }
+      function closeLoginModal() {
+        document.getElementById("login-modal").classList.remove("active");
+      }
+      function openRegisterModal() {
+        closeLoginModal();
+        document.getElementById("register-form").reset();
+        clearFormError("reg-error");
+        document.getElementById("register-modal").classList.add("active");
+      }
+      function closeRegisterModal() {
+        document.getElementById("register-modal").classList.remove("active");
+      }
+      function setUser(u) {
+        currentUser = u;
+        lsSet(LS.user, u);
+        closeLoginModal();
+        closeRegisterModal();
+        renderAuth();
+        showToast("Selamat datang, " + u.name + "!");
+        refreshBookModal();
+      }
+      function logout() {
+        currentUser = null;
+        try {
+          localStorage.removeItem(LS.user);
+        } catch (e) {}
+        renderAuth();
+        showToast("Anda telah keluar.");
+        refreshBookModal();
+      }
+      function refreshBookModal() {
+        renderRefBooks(document.getElementById("ref-search").value);
+        if (
+          openBookId &&
+          document.getElementById("book-modal").classList.contains("active")
+        )
+          openBookModal(openBookId, true);
+      }
+      renderAuth();
+
+      // ---------- REVIEW & RATING ----------
+      function reviewFormHTML(book) {
+        if (!currentUser)
+          return `<div class="mt-6 p-4 bg-gray-50 rounded-xl border border-gray-200 text-center">
+        <p class="text-sm text-gray-600 mb-3">Masuk terlebih dahulu untuk memberi rating dan ulasan.</p>
+        <button onclick="openLoginModal()" class="bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Masuk</button></div>`;
+        const mine = book.reviews.some((r) => r.uid === currentUser.id);
+        return `<div class="mt-6 p-4 bg-gray-50 rounded-xl border border-gray-200">
+        <h5 class="text-sm font-semibold mb-1 flex items-center gap-2"><i class="ph ph-pencil-simple text-emerald-700"></i> Tulis Ulasan Anda
+          <span class="text-xs font-normal text-gray-500">sebagai ${esc(currentUser.name)}</span></h5>
+        ${mine ? '<p class="text-xs text-amber-700 mb-2">Anda sudah mengulas buku ini; mengirim lagi akan memperbarui ulasan Anda.</p>' : ""}
+        <div class="flex items-center gap-1 my-3">
+          <span class="text-xs text-gray-500 mr-2">Rating:</span>
+          ${[1, 2, 3, 4, 5].map((i) => `<button onclick="setNewRating(${i})" class="new-rating-star cursor-pointer p-0.5"><i class="ph ph-star text-lg text-gray-300" data-star="${i}"></i></button>`).join("")}
+        </div>
+        <textarea id="review-text" placeholder="Bagikan pengalaman Anda membaca buku ini..." class="w-full bg-white border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none" rows="3"></textarea>
+        <button onclick="submitReview(${book.id})" class="mt-2 bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">Kirim Ulasan</button></div>`;
+      }
+      function submitReview(id) {
+        const b = referenceBooks.find((x) => x.id === id);
+        if (!currentUser) {
+          openLoginModal();
+          return;
+        }
+        if (!selectedNewRating) {
+          showToast("Pilih jumlah bintang terlebih dahulu.");
+          return;
+        }
+        const text = document.getElementById("review-text").value.trim();
+        const old = b.reviews.find((r) => r.uid === currentUser.id);
+        if (old) {
+          b.counts[old.rating]--;
+          b.reviews = b.reviews.filter((r) => r !== old);
+        }
+        b.counts[selectedNewRating]++;
+        b.reviews.unshift({
+          uid: currentUser.id,
+          name: currentUser.name,
+          avatar: initials(currentUser.name),
+          date: new Date().toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }),
+          rating: selectedNewRating,
+          text,
+        });
+        recalc(b);
+        saveData();
+        openBookModal(id, true);
+        renderFeaturedBooks();
+        renderRefBooks(document.getElementById("ref-search").value);
+        showToast("Terima kasih! Ulasan Anda berhasil dikirim.");
+      }
+
+      // ---------- AKSES KOLEKSI (referensi hanya dibaca di tempat) ----------
+      function accessBadge(b) {
+        return '<span class="badge bg-gray-100 text-gray-600"><i class="ph-fill ph-lock-simple"></i>Baca di tempat</span>';
+      }
+      function accessHTML(b) {
+        return `<div class="mt-4 p-3 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-600 flex items-start gap-2">
+        <i class="ph-fill ph-lock-simple text-base text-gray-400 mt-0.5"></i>
+        <span><b class="text-gray-700">Hanya dapat dibaca di tempat.</b> Koleksi referensi tidak tersedia untuk dibaca atau diunduh secara daring. Silakan kunjungi ${esc(b.availability.replace("Tersedia di ", ""))}.</span></div>`;
+      }
+
+      function navigateTo(page) {
+        document
+          .querySelectorAll(".page-section")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById("page-" + page).classList.add("active");
+
+        document.querySelectorAll(".nav-link").forEach((l) => {
+          l.classList.remove("active");
+          l.classList.add("text-gray-600");
+        });
+        const links = document.querySelectorAll(".nav-link");
+        const pageMap = { beranda: 0, layanan: 1, koleksi: 2, referensi: 3 };
+        if (links[pageMap[page]]) {
+          links[pageMap[page]].classList.add("active");
+          links[pageMap[page]].classList.remove("text-gray-600");
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (page === "referensi") renderRefBooks();
+        if (page === "beranda") renderFeaturedBooks();
+      }
+
+      function toggleMobileMenu() {
+        document.getElementById("mobile-menu").classList.toggle("hidden");
+      }
+
+      // ==================================================================
+      // STAR RATING HELPER
+      // ==================================================================
+      function renderStars(rating, size = "text-sm") {
+        let html = "";
+        const full = Math.floor(rating);
+        const half = rating - full >= 0.5;
+        for (let i = 0; i < full; i++)
+          html += `<i class="ph-fill ph-star star ${size}"></i>`;
+        if (half) html += `<i class="ph-fill ph-star-half star ${size}"></i>`;
+        const empty = 5 - full - (half ? 1 : 0);
+        for (let i = 0; i < empty; i++)
+          html += `<i class="ph ph-star star-empty ${size}"></i>`;
+        return html;
+      }
+
+      // ==================================================================
+      // RENDER: FEATURED BOOKS (Beranda)
+      // ==================================================================
+      function renderFeaturedBooks() {
+        const container = document.getElementById("featured-books");
+        const top5 = [...referenceBooks]
+          .sort((a, b) => b.rating - a.rating)
+          .slice(0, 5);
+        container.innerHTML = top5
+          .map(
+            (book) => `
+        <div onclick="openBookModal(${book.id})" class="cursor-pointer group">
+          <div class="${book.coverClass} mb-3 group-hover:scale-[1.02] transition-transform">
+            <i class="ph-duotone ph-book-open text-4xl mb-2 relative z-10"></i>
+            <p class="text-xs font-semibold leading-tight relative z-10 line-clamp-2">${book.title}</p>
+          </div>
+          <h4 class="text-sm font-semibold leading-tight mb-1 line-clamp-2">${book.title}</h4>
+          <p class="text-xs text-gray-500 mb-1 truncate">${book.author}</p>
+          <div class="flex items-center gap-1">
+            ${renderStars(book.rating, "text-xs")}
+            <span class="text-xs text-gray-400 ml-1">${book.rating}</span>
+          </div>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      // ==================================================================
+      // RENDER: REFERENCE BOOKS GRID
+      // ==================================================================
+      let currentRefCategory = "Semua",
+        refPage = 1;
+      const REF_PER_PAGE = 10;
+      const TYPE_LABEL = {
+        "Literatur Kelabu": "Literatur Kelabu",
+        Katalog: "Katalog",
+        Biografi: "Biografi",
+        "Buku Tahunan": "Buku Tahunan",
+        Almanak: "Almanak & Statistik",
+      };
+
+      function renderRefBooks(searchQuery = "") {
+        const container = document.getElementById("ref-books-grid");
+        const emptyState = document.getElementById("ref-empty");
+
+        let filtered = referenceBooks;
+        if (currentRefCategory !== "Semua") {
+          filtered = filtered.filter((b) => b.category === currentRefCategory);
+        }
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          filtered = filtered.filter(
+            (b) =>
+              b.title.toLowerCase().includes(q) ||
+              b.author.toLowerCase().includes(q) ||
+              b.isbn.includes(q) ||
+              b.subjects.some((s) => s.toLowerCase().includes(q)),
+          );
+        }
+
+        const totalPages = Math.max(
+          1,
+          Math.ceil(filtered.length / REF_PER_PAGE),
+        );
+        if (refPage > totalPages) refPage = totalPages;
+        const start = (refPage - 1) * REF_PER_PAGE,
+          pageItems = filtered.slice(start, start + REF_PER_PAGE);
+        document.getElementById("ref-count").innerHTML = filtered.length
+          ? `Ditemukan <b>${filtered.length}</b> koleksi · menampilkan ${start + 1}–${start + pageItems.length} (halaman ${refPage} dari ${totalPages})`
+          : "";
+        if (filtered.length === 0) {
+          container.innerHTML = "";
+          document.getElementById("ref-pagination").innerHTML = "";
+          emptyState.classList.remove("hidden");
+          return;
+        }
+        emptyState.classList.add("hidden");
+
+        container.innerHTML = pageItems
+          .map(
+            (book) => `
+        <div class="flex gap-4 py-4 border-b border-amber-300">
+          <div onclick="openBookModal(${book.id})" class="${book.coverClass} cursor-pointer !w-[72px] sm:!w-[92px] !aspect-[3/4] !rounded-md !p-1.5 shrink-0 self-start">
+            <i class="ph-duotone ph-book-open text-2xl relative z-10"></i>
+            <p class="text-[8px] sm:text-[9px] font-semibold leading-tight relative z-10 line-clamp-3 mt-1">${esc(book.title)}</p>
+          </div>
+          <div class="min-w-0 flex-1 text-sm leading-snug text-gray-700">
+            <p class="truncate">${esc(book.author)}, author</p>
+            <h3 onclick="openBookModal(${book.id})" style="font-family:'Public Sans',sans-serif" class="text-blue-700 underline font-semibold text-[15px] cursor-pointer hover:text-blue-900 my-0.5">${esc(book.title)}</h3>
+            <p>${esc(book.publisher)}, ${book.year}</p>
+            <p>${esc(book.callNumber)}</p>
+            <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span><i class="ph-fill ph-books"></i> ${TYPE_LABEL[book.category] || "Buku Referensi"}</span>
+              <span><i class="ph-fill ph-map-pin"></i> ${esc(book.availability.replace("Tersedia di ", ""))}</span>
+              ${accessBadge(book)}
+            </p>
+            <p onclick="openBookModal(${book.id})" class="flex items-center gap-1 mt-0.5 cursor-pointer hover:text-emerald-700">
+              ${renderStars(book.rating, "text-xs")}
+              <span class="text-xs text-gray-500">${book.rating} · ${book.totalRatings} ulasan · lihat rating & komentar</span>
+            </p>
+            <div class="flex flex-wrap gap-2 mt-2.5">
+              <button onclick="openSimilarModal(${book.id})" class="border border-amber-400 hover:bg-amber-50 rounded-lg px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer"><i class="ph ph-magnifying-glass"></i> Cari yang mirip</button>
+              <button onclick="openMetadataModal(${book.id})" class="border border-amber-400 hover:bg-amber-50 rounded-lg px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer"><i class="ph ph-file-pdf"></i> Metadata PDF</button>
+            </div>
+          </div>
+        </div>
+      `,
+          )
+          .join("");
+        renderRefPagination(totalPages);
+      }
+
+      function renderRefPagination(total) {
+        const el = document.getElementById("ref-pagination");
+        if (total <= 1) {
+          el.innerHTML = "";
+          return;
+        }
+        const btn = (label, p, on, dis) =>
+          `<button ${dis ? "disabled" : `onclick="goRefPage(${p})"`} class="min-w-[40px] h-10 px-3 rounded-lg border text-sm font-semibold ${on ? "bg-emerald-800 text-white border-emerald-800" : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"} ${dis ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}">${label}</button>`;
+        let h = btn("← Sebelumnya", refPage - 1, false, refPage === 1);
+        for (let p = 1; p <= total; p++) h += btn(p, p, p === refPage, false);
+        el.innerHTML =
+          h + btn("Berikutnya →", refPage + 1, false, refPage === total);
+      }
+      function goRefPage(p) {
+        refPage = p;
+        renderRefBooks(document.getElementById("ref-search").value);
+        document
+          .getElementById("ref-count")
+          .scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function filterRefBooks() {
+        refPage = 1;
+        const q = document.getElementById("ref-search").value;
+        renderRefBooks(q);
+      }
+
+      function filterRefCategory(cat) {
+        currentRefCategory = cat;
+        refPage = 1;
+        document.querySelectorAll(".cat-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.cat === cat);
+        });
+        const q = document.getElementById("ref-search")?.value || "";
+        renderRefBooks(q);
+      }
+
+      // ==================================================================
+      // MODAL: BOOK DETAIL (with Reviews & Rating)
+      // ==================================================================
+      function setReviewFilter(star) {
+        reviewFilter = reviewFilter === star ? 0 : star;
+        if (openBookId) openBookModal(openBookId, true);
+      }
+
+      function reviewListHTML(book) {
+        const chip = (val, label, count) =>
+          `<button type="button" onclick="setReviewFilter(${val})" class="cat-chip ${reviewFilter === val ? "active" : ""}" style="padding:4px 12px;font-size:12px">${label} <span class="opacity-70">(${count})</span></button>`;
+        const chips = `<div class="flex flex-wrap gap-2 mb-4">
+        <button type="button" onclick="reviewFilter=0;openBookModal(${book.id},true)" class="cat-chip ${reviewFilter === 0 ? "active" : ""}" style="padding:4px 12px;font-size:12px">Semua <span class="opacity-70">(${book.reviews.length})</span></button>
+        ${[5, 4, 3, 2, 1].map((s) => chip(s, s + " ★", book.reviews.filter((r) => r.rating === s).length)).join("")}
+      </div>`;
+        const list = reviewFilter
+          ? book.reviews.filter((r) => r.rating === reviewFilter)
+          : book.reviews;
+        const withText = book.reviews.length;
+        const note = `<p class="text-xs text-gray-500 mb-3">${
+          reviewFilter
+            ? `Bintang ${reviewFilter}: ${book.counts[reviewFilter]} rating, ${list.length} ulasan ditampilkan.`
+            : `Total ${book.totalRatings} rating (bintang 1–5), ${withText} di antaranya disertai ulasan yang ditampilkan di bawah.`
+        }</p>`;
+        const items = list.length
+          ? list
+              .map(
+                (review) => `
+        <div class="review-card">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold">${esc(review.avatar)}</div>
+              <div>
+                <p class="text-sm font-semibold">${esc(review.name)}</p>
+                <p class="text-[11px] text-gray-400">${esc(review.date)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-0.5">${renderStars(review.rating, "text-xs")}</div>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed ${review.text ? "" : "hidden"}">${esc(review.text)}</p>
+        </div>`,
+              )
+              .join("")
+          : `<p class="text-sm text-gray-500 py-4 text-center bg-gray-50 rounded-xl border border-gray-200">${reviewFilter && book.counts[reviewFilter] ? `Ada ${book.counts[reviewFilter]} rating bintang ${reviewFilter}, tetapi belum ada yang menuliskan ulasan.` : "Belum ada ulasan untuk pilihan ini."}</p>`;
+        return chips + note + `<div class="space-y-4">${items}</div>`;
+      }
+
+      function openBookModal(bookId, keep) {
+        const book = referenceBooks.find((b) => b.id === bookId);
+        if (!book) return;
+
+        if (!keep) reviewFilter = 0;
+        selectedNewRating = 0;
+        openBookId = bookId;
+        const _mc = document.getElementById("book-modal-content");
+        const _st = keep ? _mc.scrollTop : 0;
+
+        _mc.innerHTML = `
+        <div class="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-gray-200 px-6 py-4 rounded-t-2xl flex items-center justify-between z-10">
+          <h2 class="font-heading text-lg truncate pr-4">Detail Koleksi Referensi</h2>
+          <button onclick="closeBookModal()" class="p-2 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer shrink-0">
+            <i class="ph-bold ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <div class="p-6">
+          <!-- Top: Cover + Info -->
+          <div class="flex flex-col sm:flex-row gap-6 mb-8">
+            <div class="w-full sm:w-48 shrink-0">
+              <div class="${book.coverClass} !aspect-[2/3]">
+                <i class="ph-duotone ph-book-open text-5xl mb-2 relative z-10"></i>
+                <p class="text-sm font-semibold leading-tight relative z-10 px-3">${book.title}</p>
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <span class="badge bg-amber-100 text-amber-800 mb-2">${book.category}</span>
+              <h3 class="font-heading text-xl sm:text-2xl leading-tight mb-2">${book.title}</h3>
+              <p class="text-sm text-gray-600 mb-1">${book.author}</p>
+              <p class="text-xs text-gray-400 mb-3">${book.publisher} · ${book.year} · ${book.edition}</p>
+
+              <!-- Rating summary -->
+              <div class="flex items-center gap-3 mb-4 p-3 bg-amber-50 rounded-xl">
+                <div class="text-center">
+                  <p class="font-heading text-3xl text-amber-600">${book.rating}</p>
+                  <div class="flex items-center gap-0.5">${renderStars(book.rating, "text-xs")}</div>
+                  <p class="text-[10px] text-gray-500 mt-0.5">${book.totalRatings} rating</p>
+                </div>
+                <div class="flex-1 space-y-1">
+                  ${[5, 4, 3, 2, 1]
+                    .map(
+                      (star) => `
+                    <button type="button" onclick="setReviewFilter(${star})" title="Lihat ulasan bintang ${star}" class="w-full flex items-center gap-2 rounded-md px-1 -mx-1 hover:bg-amber-100 cursor-pointer ${reviewFilter === star ? "bg-amber-100" : ""}">
+                      <span class="text-xs text-gray-500 w-6 flex items-center gap-0.5">${star}<i class="ph-fill ph-star text-amber-500 text-[10px]"></i></span>
+                      <div class="flex-1 bg-gray-200 rounded-full h-2">
+                        <div class="bg-amber-500 rounded-full h-2" style="width: ${book.totalRatings ? (book.counts[star] / book.totalRatings) * 100 : 0}%"></div>
+                      </div>
+                      <span class="text-xs text-gray-600 w-9 text-right font-medium">${book.counts[star]}</span>
+                    </button>
+                  `,
+                    )
+                    .join("")}
+                </div>
+              </div>
+
+              <p class="text-sm text-gray-600 leading-relaxed mb-4">${book.description}</p>
+
+              <!-- Subjects -->
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                ${book.subjects.map((s) => `<span class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-medium">${s}</span>`).join("")}
+              </div>
+
+              <!-- Quick Info -->
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-gray-50 p-2.5 rounded-lg">
+                  <span class="text-gray-400 block">No. Panggil</span>
+                  <span class="font-semibold">${book.callNumber}</span>
+                </div>
+                <div class="bg-gray-50 p-2.5 rounded-lg">
+                  <span class="text-gray-400 block">Ketersediaan</span>
+                  <span class="font-semibold text-emerald-700">${book.availability}</span>
+                </div>
+              </div>
+
+              <!-- Action buttons -->
+              ${accessHTML(book)}
+              <div class="flex flex-wrap gap-2 mt-4">
+                <button onclick="closeBookModal(); openSimilarModal(${book.id})" class="bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer">
+                  <i class="ph ph-intersect text-sm"></i> Cari yang Mirip
+                </button>
+                <button onclick="closeBookModal(); openMetadataModal(${book.id})" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer">
+                  <i class="ph ph-file-pdf text-sm"></i> Metadata PDF
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reviews Section -->
+          <div class="border-t border-gray-200 pt-6">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="font-heading text-lg flex items-center gap-2">
+                <i class="ph-duotone ph-chat-circle-text text-emerald-700"></i>
+                Ulasan Pembaca
+                <span class="badge bg-gray-100 text-gray-600">${book.reviews.length}</span>
+              </h4>
+            </div>
+
+            ${reviewListHTML(book)}
+
+            ${reviewFormHTML(book)}
+          </div>
+        </div>
+      `;
+
+        _mc.scrollTop = _st;
+        document.getElementById("book-modal").classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeBookModal() {
+        document.getElementById("book-modal").classList.remove("active");
+        openBookId = null;
+        document.body.style.overflow = "";
+      }
+
+      let selectedNewRating = 0;
+      function setNewRating(star) {
+        selectedNewRating = star;
+        document.querySelectorAll(".new-rating-star i").forEach((el) => {
+          const s = parseInt(el.dataset.star);
+          if (s <= star) {
+            el.classList.remove("ph-star", "text-gray-300");
+            el.classList.add("ph-fill", "ph-star", "text-amber-500");
+          } else {
+            el.classList.remove("ph-fill", "text-amber-500");
+            el.classList.add("ph-star", "text-gray-300");
+          }
+        });
+      }
+
+      function generateRatingDistribution(avgRating, total) {
+        const dist = {};
+        if (avgRating >= 4.5) {
+          dist[5] = 62;
+          dist[4] = 24;
+          dist[3] = 9;
+          dist[2] = 3;
+          dist[1] = 2;
+        } else if (avgRating >= 4.0) {
+          dist[5] = 45;
+          dist[4] = 32;
+          dist[3] = 15;
+          dist[2] = 5;
+          dist[1] = 3;
+        } else {
+          dist[5] = 30;
+          dist[4] = 35;
+          dist[3] = 20;
+          dist[2] = 10;
+          dist[1] = 5;
+        }
+        return dist;
+      }
+
+      // ==================================================================
+      // MODAL: METADATA PDF (Deskripsi Bibliografi)
+      // ==================================================================
+      function openMetadataModal(bookId) {
+        const book = referenceBooks.find((b) => b.id === bookId);
+        if (!book) return;
+
+        document.getElementById("metadata-modal-content").innerHTML = `
+        <div class="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-gray-200 px-6 py-4 rounded-t-2xl flex items-center justify-between z-10">
+          <h2 class="font-heading text-lg flex items-center gap-2">
+            <i class="ph-duotone ph-file-pdf text-red-600"></i>
+            Metadata PDF — Deskripsi Bibliografi
+          </h2>
+          <button onclick="closeMetadataModal()" class="p-2 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer">
+            <i class="ph-bold ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <div class="p-6">
+          <!-- Bibliographic Metadata Table -->
+          <div class="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden mb-6">
+            <table class="w-full text-sm">
+              <tbody>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 w-36 align-top">Judul</td>
+                  <td class="px-4 py-3">${book.title}</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">Pengarang</td>
+                  <td class="px-4 py-3">${book.author}</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">ISBN</td>
+                  <td class="px-4 py-3 font-mono text-xs">${book.isbn}</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">DOI</td>
+                  <td class="px-4 py-3 font-mono text-xs text-blue-600">${book.doi}</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">Penerbit</td>
+                  <td class="px-4 py-3">${book.publisher}</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">Tahun Terbit</td>
+                  <td class="px-4 py-3">${book.year}</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">Edisi</td>
+                  <td class="px-4 py-3">${book.edition}</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">Halaman</td>
+                  <td class="px-4 py-3">${book.pages} hlm.</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">Bahasa</td>
+                  <td class="px-4 py-3">${book.language}</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">Jenis Koleksi</td>
+                  <td class="px-4 py-3">${book.category} — Koleksi Referensi</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">No. Panggil</td>
+                  <td class="px-4 py-3 font-mono text-xs">${book.callNumber}</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">Ketersediaan</td>
+                  <td class="px-4 py-3 text-emerald-700 font-medium">${book.availability}</td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">Subjek</td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-wrap gap-1.5">
+                      ${book.subjects.map((s) => `<span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">${s}</span>`).join("")}
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-semibold text-gray-700 bg-gray-100 align-top">Abstrak</td>
+                  <td class="px-4 py-3 text-gray-600 leading-relaxed">${book.description}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      `;
+
+        document.getElementById("metadata-modal").classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeMetadataModal() {
+        document.getElementById("metadata-modal").classList.remove("active");
+        document.body.style.overflow = "";
+      }
+
+      // ==================================================================
+      // MODAL: CARI YANG MIRIP
+      // ==================================================================
+      function openSimilarModal(bookId) {
+        const book = referenceBooks.find((b) => b.id === bookId);
+        if (!book) return;
+
+        // Find similar books by category & subjects overlap
+        const similar = referenceBooks
+          .filter((b) => b.id !== bookId)
+          .map((b) => {
+            let score = 0;
+            if (b.category === book.category) score += 3;
+            b.subjects.forEach((s) => {
+              if (
+                book.subjects.some((bs) =>
+                  bs.toLowerCase().includes(s.toLowerCase().split(" ")[0]),
+                )
+              )
+                score += 2;
+            });
+            return { ...b, similarityScore: score };
+          })
+          .sort((a, b) => b.similarityScore - a.similarityScore)
+          .slice(0, 4);
+
+        document.getElementById("similar-modal-content").innerHTML = `
+        <div class="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-gray-200 px-6 py-4 rounded-t-2xl flex items-center justify-between z-10">
+          <h2 class="font-heading text-lg flex items-center gap-2">
+            <i class="ph-duotone ph-intersect text-emerald-700"></i>
+            Cari yang Mirip
+          </h2>
+          <button onclick="closeSimilarModal()" class="p-2 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer">
+            <i class="ph-bold ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <div class="p-6">
+          <!-- Source Book -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-6">
+            <p class="text-xs text-emerald-600 font-semibold uppercase tracking-wider mb-2">Berdasarkan buku:</p>
+            <div class="flex items-start gap-3">
+              <div class="w-14 h-20 shrink-0 ${book.coverClass} !rounded-lg !p-2">
+                <i class="ph-duotone ph-book-open text-lg relative z-10"></i>
+              </div>
+              <div>
+                <h4 class="font-heading text-sm leading-tight">${book.title}</h4>
+                <p class="text-xs text-gray-500 mt-0.5">${book.author}</p>
+                <div class="flex items-center gap-1 mt-1">
+                  ${renderStars(book.rating, "text-[10px]")}
+                  <span class="text-[10px] text-gray-400">${book.rating}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Similar Books -->
+          <p class="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+            <i class="ph ph-sparkle text-amber-500"></i>
+            Referensi serupa yang mungkin relevan:
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${similar
+              .map(
+                (s) => `
+              <div class="flat-card rounded-xl p-4 cursor-pointer" onclick="closeSimilarModal(); openBookModal(${s.id})">
+                <div class="flex items-start gap-3">
+                  <div class="w-14 h-20 shrink-0 ${s.coverClass} !rounded-lg !p-2">
+                    <i class="ph-duotone ph-book-open text-lg relative z-10"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <span class="badge bg-gray-100 text-gray-600 mb-1">${s.category}</span>
+                    <h4 class="font-heading text-sm leading-tight mb-0.5 line-clamp-2">${s.title}</h4>
+                    <p class="text-xs text-gray-500 truncate">${s.author}</p>
+                    <div class="flex items-center gap-1.5 mt-1.5">
+                      <div class="flex items-center gap-0.5">${renderStars(s.rating, "text-[10px]")}</div>
+                      <span class="text-[10px] text-gray-400">${s.rating} (${s.totalRatings})</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mt-2">
+                      ${s.subjects
+                        .slice(0, 2)
+                        .map(
+                          (sub) =>
+                            `<span class="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded">${sub}</span>`,
+                        )
+                        .join("")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `,
+              )
+              .join("")}
+          </div>
+
+          ${
+            similar.length === 0
+              ? `
+            <div class="text-center py-8">
+              <i class="ph-duotone ph-magnifying-glass text-4xl text-gray-300 mb-3"></i>
+              <p class="text-gray-500">Belum ada referensi serupa yang ditemukan.</p>
+            </div>
+          `
+              : ""
+          }
+        </div>
+      `;
+
+        document.getElementById("similar-modal").classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeSimilarModal() {
+        document.getElementById("similar-modal").classList.remove("active");
+        document.body.style.overflow = "";
+      }
+
+      // ==================================================================
+      // TOAST
+      // ==================================================================
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      // ==================================================================
+      // HERO SEARCH
+      // ==================================================================
+      function handleHeroSearch(e) {
+        e.preventDefault();
+        const q = document.getElementById("hero-search").value.trim();
+        if (q) {
+          navigateTo("referensi");
+          setTimeout(() => {
+            document.getElementById("ref-search").value = q;
+            filterRefBooks();
+          }, 100);
+        }
+      }
+
+      // ==================================================================
+      // INIT
+      // ==================================================================
+      document.addEventListener("DOMContentLoaded", () => {
+        renderFeaturedBooks();
+      });
+    </script>
+  </body>
+</html>
